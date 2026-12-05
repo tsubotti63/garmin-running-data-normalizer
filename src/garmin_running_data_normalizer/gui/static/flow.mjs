@@ -1688,19 +1688,24 @@ export function settingsFollower(
 }
 
 // The addresses of the two pages of a launch (stage G3b), with the key and
-// the colors in the fragment, as a launch gives them: the view page, with
-// the output of this launch's run to show when asked.
-function launchFragment(key, theme) {
+// the colors in the fragment, as a launch gives them, and from stage Y3 of
+// v2.4.0 the language of the page that opens the other one, so that both show
+// one language: the view page, with the output of this launch's run to show
+// when asked.
+function launchFragment(key, theme, language) {
   const fragment = new URLSearchParams({ key: key ?? "" });
   const attribute = themeAttribute(theme);
   if (attribute !== null) {
     fragment.set("theme", attribute);
   }
+  if (typeof language === "string" && language !== "") {
+    fragment.set("language", language);
+  }
   return fragment;
 }
 
-export function viewPageAddress(key, theme, showRun, showChanges = false) {
-  const fragment = launchFragment(key, theme);
+export function viewPageAddress(key, theme, showRun, showChanges = false, language = null) {
+  const fragment = launchFragment(key, theme, language);
   if (showRun) {
     fragment.set("output", "run");
   }
@@ -1716,8 +1721,8 @@ export function viewPageAddress(key, theme, showRun, showChanges = false) {
 // The address that the tab of the normalization page opens: none for a tab
 // that shows a page already, and the page with the key and the colors for an
 // empty tab, which window.open made for a name that no tab had.
-export function normalizePageAddress(href, key, theme) {
-  return href === "about:blank" ? `/#${launchFragment(key, theme)}` : null;
+export function normalizePageAddress(href, key, theme, language = null) {
+  return href === "about:blank" ? `/#${launchFragment(key, theme, language)}` : null;
 }
 
 // The channel that tells the other tabs of this launch that the app was quit

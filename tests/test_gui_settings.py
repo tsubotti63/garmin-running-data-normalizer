@@ -34,9 +34,11 @@ from garmin_running_data_normalizer.gui.settings import (
     SETTINGS_NOT_WRITTEN,
     TEMPORARY_LEFT,
     launch_answer,
+    launch_language,
     launch_theme,
     read_settings,
     remember_hints_at,
+    remember_language_at,
     remember_run_at,
     remember_theme_at,
     remember_view_at,
@@ -308,6 +310,44 @@ class SettingsFileTest(unittest.TestCase):
         for theme in ("blue", "Dark", "", 1, True, ["dark"], {"dark": True}):
             with self.subTest(theme=theme):
                 self.path.write_bytes(json.dumps({"format": SETTINGS_FORMAT, **values, "theme": theme}).encode())
+                self.assertEqual(read_settings(self.path), (values, None))
+        # The next change writes the settings without it.
+        self.assertIsNone(remember_hints_at(self.path, False))
+        self.assertEqual(self.written(), {"format": SETTINGS_FORMAT, **values, "hints": False})
+
+    def test_the_language_is_remembered_with_the_other_settings(self) -> None:
+        # Stage Y3 of v2.4.0: one of the languages of the pages, as the
+        # colors; the other settings stay as they are, and so does the format
+        # (2.3.0 leaves out the key, which it does not know).
+        self.assertIsNone(remember_run_at(self.path, self.root / "outputs" / "o1", Path(self.store)))
+        self.assertIsNone(remember_theme_at(self.path, "dark"))
+        before = read_settings(self.path)[0]
+        for language in ("ja", "en"):
+            with self.subTest(language=language):
+                self.assertIsNone(remember_language_at(self.path, language))
+                self.assertEqual(read_settings(self.path), ({**before, "language": language}, None))
+                self.assertEqual(self.written(), {"format": SETTINGS_FORMAT, **before, "language": language})
+                self.assertEqual(launch_answer(read_settings(self.path)[0], None, present=True)["language"], language)
+        for language in ("fr", "EN", "", None, 1, ["ja"]):
+            with self.subTest(language=language), self.assertRaises(ValueError):
+                remember_language_at(self.path, language)  # type: ignore[arg-type]
+        self.assertEqual(read_settings(self.path)[0]["language"], "en")
+        # A run, the tips, and the colors keep the language.
+        self.assertIsNone(remember_run_at(self.path, self.root / "outputs" / "o2", None))
+        self.assertIsNone(remember_hints_at(self.path, True))
+        self.assertIsNone(remember_theme_at(self.path, None))
+        self.assertEqual(read_settings(self.path)[0]["language"], "en")
+        self.assertIsNone(launch_answer({}, None, present=False)["language"])
+
+    def test_a_language_of_another_form_is_left_out_alone(self) -> None:
+        # Stage Y3 of v2.4.0, as the colors: a language that this version
+        # does not have, or of another form, is left out alone; the places,
+        # the outputs, the tips, and the colors are still used.
+        values = {"store": self.store, "output_parent": self.parent, "recent_outputs": [self.parent + "-1"], "hints": True, "theme": "dark"}
+        self.path.parent.mkdir()
+        for language in ("fr", "EN", "ja-JP", "", 1, True, ["ja"], {"ja": True}):
+            with self.subTest(language=language):
+                self.path.write_bytes(json.dumps({"format": SETTINGS_FORMAT, **values, "language": language}).encode())
                 self.assertEqual(read_settings(self.path), (values, None))
         # The next change writes the settings without it.
         self.assertIsNone(remember_hints_at(self.path, False))
@@ -735,6 +775,7 @@ class SettingsFileTest(unittest.TestCase):
                 "output_parent": None,
                 "hints": None,
                 "theme": None,
+                "language": None,
                 "view_items": None,
                 "view_shelf": None,
                 "view_layouts": [],
@@ -790,6 +831,7 @@ class SettingsApiTest(GuiServerTestCase):
                     "output_parent": str(path.parent.parent / "outputs"),
                     "hints": None,
                     "theme": None,
+                    "language": None,
                     "view_items": None,
                     "view_shelf": None,
                     "view_layouts": [],
@@ -857,6 +899,35 @@ class SettingsApiTest(GuiServerTestCase):
             (200, {"remembered": False, "notice": SETTINGS_NEWER}),
         )
         self.assertEqual(path.read_bytes(), newer)
+
+    def test_the_language_is_remembered_as_it_is_chosen(self) -> None:
+        # Stage Y3 of v2.4.0: one of the languages of the pages, as the
+        # colors; the status gives it, and the next launch opens in it.
+        path = places.settings_file()
+        self.assertEqual(settings.LANGUAGES, ("en", "ja"))
+        for language in ("ja", "en", "ja"):
+            with self.subTest(language=language):
+                self.assertEqual(self.post("/api/settings/language", {"language": language}), (200, {"remembered": True, "notice": None}))
+                self.assertEqual(read_settings(path)[0].get("language"), language)
+                self.assertEqual(self.post("/api/status")[1]["settings"]["language"], language)
+                self.assertEqual(settings.launch_language(), language)
+        for payload in ({}, {"language": "EN"}, {"language": "fr"}, {"language": "auto"}, {"language": 1}, {"language": None}, {"language": ["ja"]}):
+            with self.subTest(payload=payload):
+                self.assertEqual(self.post("/api/settings/language", payload), (422, {"error": "REQUEST_INVALID"}))
+        self.assertEqual(read_settings(path)[0].get("language"), "ja")
+        with patch.object(settings, "write_settings", return_value=SETTINGS_NOT_WRITTEN):
+            self.assertEqual(
+                self.post("/api/settings/language", {"language": "en"}),
+                (200, {"remembered": False, "notice": SETTINGS_NOT_WRITTEN}),
+            )
+        newer = json.dumps({"format": NEWER_FORMAT}).encode()
+        path.write_bytes(newer)
+        self.assertEqual(
+            self.post("/api/settings/language", {"language": "en"}),
+            (200, {"remembered": False, "notice": SETTINGS_NEWER}),
+        )
+        self.assertEqual(path.read_bytes(), newer)
+        self.assertIsNone(settings.launch_language())
 
     def test_the_items_and_the_shelf_of_the_view_page_are_remembered(self) -> None:
         # Stage G3b: up to six names of items that this version knows, each
@@ -960,11 +1031,12 @@ class SettingsApiTest(GuiServerTestCase):
         self.assertIs(self.post("/api/status")[1]["settings"]["present"], False)
 
 
-# A change of each of the five requests that change the settings (stage U2
-# of v2.2.0).
+# A change of each of the requests that change the settings (stage U2 of
+# v2.2.0), the language among them from stage Y3 of v2.4.0.
 CHANGES = {
     "/api/settings/hints": {"on": True},
     "/api/settings/theme": {"theme": "dark"},
+    "/api/settings/language": {"language": "ja"},
     "/api/settings/view": {"items": ["dist"], "shelf": "open"},
     "/api/settings/layouts": {"op": "add", "name": "Mine", "items": ["dist", "pace"]},
     "/api/settings/marks": {"op": "add", "kind": "race", "name": "Race U", "day": "2030-04-01"},
@@ -1176,6 +1248,18 @@ class LaunchThemeTest(unittest.TestCase):
         self.assertEqual(launch_theme(), "light")
         path.write_bytes(b"{not json")
         self.assertIsNone(launch_theme())
+
+
+class LaunchLanguageTest(unittest.TestCase):
+    def test_a_launch_opens_in_the_remembered_language(self) -> None:
+        # Stage Y3 of v2.4.0, as the colors: the address of a launch carries
+        # it; none without a choice, or with a file that is not used.
+        path = places.settings_file()
+        self.assertIsNone(launch_language())
+        self.assertIsNone(remember_language_at(path, "ja"))
+        self.assertEqual(launch_language(), "ja")
+        path.write_bytes(b"{not json")
+        self.assertIsNone(launch_language())
 
 
 class RunRemembersTest(unittest.TestCase):

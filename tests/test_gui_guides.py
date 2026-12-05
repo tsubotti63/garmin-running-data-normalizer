@@ -780,7 +780,8 @@ class GuiGuideTest(unittest.TestCase):
         phrases = {
             "en": (
                 "The timezone of the last run that made its output (from 2.2.0). At later launches, box 3 is set with it (**(as last time)**).",
-                "The place of an Export, **Name of the new folder** in box 3, the language, and the way to normalize are not remembered.",
+                # The language is remembered from stage Y3 of v2.4.0.
+                "The place of an Export, **Name of the new folder** in box 3, and the way to normalize are not remembered (nor was the language, up to 2.3.0).",
                 "it does not use the settings that 2.2.0 remembered, and starts as a first launch. It does not write over their file, so it does not remember what you choose while you use it; back in 2.2.0, what 2.2.0 remembered is used as before.",
                 "**Forget the remembered settings…** of the earlier version removes that file, so that it forgets what 2.2.0 remembered too, such as the timezone of Box 3",
                 # v2.3.0 X12e: 2.3.0 keeps the settings and the marks in the
@@ -793,7 +794,7 @@ class GuiGuideTest(unittest.TestCase):
             ),
             "ja": (
                 "前に出力を作った正規化のタイムゾーン（2.2.0 から）。2 回目からは、3 の箱がこのタイムゾーンで決まります（「（前回のまま）」）。",
-                "エクスポートの場所、3 の箱の「新しく作るフォルダーの名前」、言語、正規化のしかたは覚えません。",
+                "エクスポートの場所、3 の箱の「新しく作るフォルダーの名前」、正規化のしかたは覚えません（言語も、2.3.0 までは覚えませんでした）。",
                 "2.2.0 が覚えた設定は使われず、初めての起動として始まります。戻したバージョンは、2.2.0 の設定のファイルを書き換えないので、戻している間に選んだことは覚えません。2.2.0 にまた戻すと、2.2.0 が覚えていたものが、そのまま使われます。",
                 "「覚えた設定を消す…」を押すと、そのファイルを消すので、2.2.0 が覚えたもの（3 の箱のタイムゾーンや、見るページで覚えたものなど）も消えます。",
                 "2.3.0 から 2.2.1 に戻したときは、2.3.0 が覚えた設定と印が使われます（2 つのバージョンは、設定と印を同じ形で残します）。ただし、2.2.1 に無い「範囲」の「2 週前から大会の日まで」と「4 週前から大会の日まで」だけは忘れ、16 週で開きます。",
@@ -989,8 +990,8 @@ class GuiGuideTest(unittest.TestCase):
         # OP2, the two items plotted and the item of a distribution (stages O1
         # and P1 remember them).
         forgotten = {
-            "en": "It also forgets the appearance, the items and the item shelf of the view page, your layouts, the period, the grouping, the activity types counted, how years are compared (the way, the month, by year or race day, and the weeks of a span), whether marks show, the two items plotted and the item of a distribution, and the timezone of the last run that made its output.",
-            "ja": "画面の色と、見るページで並べた項目と棚の開け閉め、自分のレイアウト、期間とまとめ方と数える種目、年でくらべるのしかた（見せ方・月・くらべ方・範囲の週の数）、「印を出す」かどうか、点で並べる 2 つの項目と分かれ方の項目、前に出力を作った正規化のタイムゾーンも忘れます。",
+            "en": "It also forgets the appearance, the language, the items and the item shelf of the view page, your layouts, the period, the grouping, the activity types counted, how years are compared (the way, the month, by year or race day, and the weeks of a span), whether marks show, the two items plotted and the item of a distribution, and the timezone of the last run that made its output.",
+            "ja": "画面の色と言語、見るページで並べた項目と棚の開け閉め、自分のレイアウト、期間とまとめ方と数える種目、年でくらべるのしかた（見せ方・月・くらべ方・範囲の週の数）、「印を出す」かどうか、点で並べる 2 つの項目と分かれ方の項目、前に出力を作った正規化のタイムゾーンも忘れます。",
         }
         removed = {"en": "The marks of the view page are removed too, and cannot be brought back.", "ja": "見るページの印も消えます（戻せません）。"}
         gone = {"en": "removes the file of the settings only", "ja": "設定のファイルだけを消します"}
@@ -3942,6 +3943,42 @@ class GuiGuideTest(unittest.TestCase):
         for gone_words in ("FIT ファイルは読みません。", "1,000 sessions is not read:"):
             self.assertNotIn(gone_words, re.sub(r"\n *", "", GUIDES["ja"].read_text(encoding="utf-8")) + " ".join(GUIDES["en"].read_text(encoding="utf-8").split()))
         self.assertNotIn("stops reading it there", known)
+
+    def test_the_guides_say_that_the_language_is_remembered(self) -> None:
+        # Stage Y3 of v2.4.0 (decision 20261118-1): a globe and both names on
+        # the switch of the language, the choice remembered for later
+        # launches, and what forgetting does to it; the words of 2.3.0 alone
+        # are not left.
+        said = {
+            "ja": (
+                "初めての起動では、画面の言語はブラウザーの言語に合わせます。画面の下の帯の「言語（Language）」で、英語と日本語を切り替えられます（地球の印を付け、名前に両方の言語を出すのは 2.4.0 から。2.3.0 までは「言語」）。"
+                "2.4.0 から、選んだ言語を GUI が覚え、次の起動からは 2 つのページともその言語で開きます。2.3.0 までは、そのタブの中だけで覚えました。",
+                "画面の色（「ライト」か「ダーク」を選んだとき）、言語（2.4.0 から）、見るページで並べた項目と、項目の棚の開け閉め。",
+                "画面の下の帯（「言語（Language）」と「終了」のある帯）は、",
+                "2.4.0 から言語も忘れます。開いているページの言語はそのままで、次の起動はブラウザーの言語からです。",
+            ),
+            "en": (
+                "At the first launch, the page follows your browser's language. You can switch between English and Japanese under **Language (言語)** in the bar at the bottom of the page; "
+                "from 2.4.0 its name shows both languages, after a globe, so that it is found on a page of either language (up to 2.3.0, **Language**). From 2.4.0 the GUI remembers your choice, and later launches open both pages in it; "
+                "up to 2.3.0, the choice was kept for that browser tab only.",
+                "the appearance (when **Light** or **Dark** is chosen), the language (from 2.4.0), and the items and the item shelf of the view page;",
+                "The bar at the bottom of the page, with **Language (言語)** and **Quit**,",
+                "From 2.4.0 it forgets the language too: the pages that are open keep theirs, and the next launch follows the browser.",
+            ),
+        }
+        gone = {
+            "ja": ("選んだ言語は、そのタブの中だけで覚えます。", "「言語」と「終了」のある帯"),
+            "en": ("the choice is kept for that browser tab.", "with **Language** and **Quit**"),
+        }
+        for language in GUIDES:
+            raw = GUIDES[language].read_text(encoding="utf-8")
+            text = " ".join(raw.split()) if language == "en" else re.sub(r"\n *", "", raw)
+            for sentence in said[language]:
+                with self.subTest(language=language, said=sentence[:40]):
+                    self.assertEqual(text.count(sentence), 1)
+            for words in gone[language]:
+                with self.subTest(language=language, gone=words):
+                    self.assertNotIn(words, text)
 
     def test_the_privacy_sections_say_where_the_names_show_and_what_a_file_name_holds(self) -> None:
         # Stage X12p of v2.3.0 (the GRDN session's note after X7, and the

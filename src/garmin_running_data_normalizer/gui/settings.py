@@ -7,7 +7,8 @@ the colors of the page when the person chose Light or Dark (stage G3a), and
 the items that the view page showed and whether its item shelf was open
 (stage G3b), by the names of the items only. Only the names of places are
 kept, never what is in them, and never the place of an Export. The CLI
-remembers nothing.
+remembers nothing. From stage Y3 of v2.4.0 the settings also remember the
+language that the person chose for the pages, which a launch opens in.
 
 The file is the person's own: an owner-only folder and file, written whole
 through a temporary file in the same folder, so that no half-written file is
@@ -16,11 +17,12 @@ of another form is not used, and the next settings replace it; a file of a
 newer version is not used and never written over, so that going back to an
 older version leaves the newer settings as they are. Keys that this version
 does not know are left out, and so is a value of another form of a key that
-2.1.0 added (the colors, the items, the shelf), so that the other settings are
-still used; of the items, the names that this version does not know, the
-names given twice, and those after the sixth are left out. Places
-read from it are absolute places of this system without control characters,
-and the server checks them again as it checks places that the page sends.
+2.1.0 added (the colors, the items, the shelf) or of the language (2.4.0), so
+that the other settings are still used; of the items, the names that this
+version does not know, the names given twice, and those after the sixth are
+left out. Places read from it are absolute places of this system without
+control characters, and the server checks them again as it checks places that
+the page sends.
 
 The settings change one at a time: a change reads the file, adds its
 value, and writes it whole under one lock, so that a run that ends while the
@@ -104,6 +106,10 @@ PLACE_KEYS = ("store", "output_parent")
 # The colors that the person can choose; without one, the page follows the
 # colors that the browser reports (stage G3a).
 THEMES = ("light", "dark")
+# The languages of the pages. The one that the person chose is remembered from
+# stage Y3 of v2.4.0, and a launch opens in it; without one, a page follows
+# the languages that the browser reports.
+LANGUAGES = ("en", "ja")
 # Whether the item shelf of the view page is open (stage G3b).
 SHELF_STATES = ("open", "closed")
 # One change of the settings at a time: each reads the file and writes it
@@ -222,6 +228,10 @@ def _known(data: Any) -> dict[str, Any] | None:
     # such as a color of a later version (stage G3a).
     if data.get("theme") in THEMES:
         values["theme"] = data["theme"]
+    # The language that the person chose (stage Y3 of v2.4.0), left out alone
+    # when it is not one of LANGUAGES, as the colors.
+    if data.get("language") in LANGUAGES:
+        values["language"] = data["language"]
     # The items that the view page showed (stage G3b): the names of the items
     # that this version knows, each once, six at most.
     if isinstance(data.get("view_items"), list):
@@ -728,6 +738,22 @@ def remember_theme_at(
         return write_settings(path, values, makeable)
 
 
+def remember_language_at(
+    path: Path, language: str, makeable: tuple[Path, ...] = (), *, generation: int | None = None
+) -> str | None:
+    """Remember the language that the person chose for the pages (stage Y3 of
+    v2.4.0): one of LANGUAGES, which the next launch opens in; of a generation
+    as remember_hints_at."""
+    if language not in LANGUAGES:
+        raise ValueError(f"not a language of the pages: {language!r}")
+    with _CHANGE_LOCK:
+        _check_generation(generation)
+        current, notice = read_settings(path)
+        if notice == SETTINGS_NEWER:
+            return SETTINGS_NEWER
+        return write_settings(path, {**current, "language": language}, makeable)
+
+
 # The values of the view page that a request may give with its items, and
 # their keys in the file (stage K1 of v2.2.0).
 VIEW_KEYS = {
@@ -845,8 +871,9 @@ def launch_answer(
     the tips, the colors (stage G3a), the items and the shelf of the view page
     (stage G3b), what to tell of the file, whether there is a file to forget
     (stage C1), from stage M1 of v2.2.0 the marks and what to tell of their
-    file, and from stage U2 the generation of the settings, which the page's
-    changes name."""
+    file, from stage U2 the generation of the settings, which the page's
+    changes name, and from stage Y3 of v2.4.0 the language (which a launch
+    gives the pages in their address, see launch_language)."""
     store = values.get("store")
     parent = values.get("output_parent")
     return {
@@ -855,6 +882,7 @@ def launch_answer(
         "output_parent": parent,
         "hints": values.get("hints"),
         "theme": values.get("theme"),
+        "language": values.get("language"),
         "view_items": values.get("view_items"),
         "view_shelf": values.get("view_shelf"),
         # The layouts and the view that v2.2.0 remembers (stage K1).
@@ -912,6 +940,14 @@ def launch_theme() -> str | None:
     return read_settings(path)[0].get("theme")
 
 
+def launch_language() -> str | None:
+    """The language that the settings remember, for the address that a launch
+    opens (stage Y3 of v2.4.0), as launch_theme; None when there is none or
+    the file is not used."""
+    path, _makeable = _target()
+    return read_settings(path)[0].get("language")
+
+
 def remembered_store() -> Path | None:
     """The store that the GUI remembers (stage X9c-2 of v2.3.0): the place
     of the store of the last Snapshot run, as the settings give it; None
@@ -945,6 +981,11 @@ def remember_theme(theme: str | None, *, generation: int) -> str | None:
     return remember_theme_at(path, theme, makeable, generation=generation)
 
 
+def remember_language(language: str, *, generation: int) -> str | None:
+    path, makeable = _target()
+    return remember_language_at(path, language, makeable, generation=generation)
+
+
 def remember_view(
     items: list[str], shelf: str, view: dict[str, Any] | None = None, *, generation: int
 ) -> str | None:
@@ -971,6 +1012,7 @@ def forget_settings() -> tuple[str | None, bool, int]:
 
 
 __all__ = [
+    "LANGUAGES",
     "MARKS_NEWER",
     "MARKS_NOT_REMOVED",
     "MARKS_NOT_WRITTEN",
@@ -994,6 +1036,7 @@ __all__ = [
     "change_marks_at",
     "forget_settings",
     "launch_answer",
+    "launch_language",
     "launch_settings",
     "launch_theme",
     "read_marks",
@@ -1001,6 +1044,8 @@ __all__ = [
     "recent_outputs",
     "remember_hints",
     "remember_hints_at",
+    "remember_language",
+    "remember_language_at",
     "remember_run",
     "remember_run_at",
     "remember_theme",

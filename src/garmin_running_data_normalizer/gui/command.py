@@ -19,7 +19,7 @@ from collections.abc import Callable
 from typing import Any
 
 from .server import GuiServer, cancel_report, serve_until_stopped
-from .settings import launch_theme
+from .settings import LANGUAGES, launch_language, launch_theme
 
 # The CLI's exit code for a command that Ctrl+C cancelled (stage A5c).
 CANCELLED_EXIT_CODE = 130
@@ -63,11 +63,14 @@ def _give_back(saved: list[tuple[int, Any]]) -> None:
             signal.signal(number, previous)
 
 
-def launch_address(url: str, theme: str | None) -> str:
+def launch_address(url: str, theme: str | None, language: str | None = None) -> str:
     """The address that a launch prints and opens: the server's, and the
-    colors that the settings remember, in the fragment with the key, which
-    the browser never sends (stage G3a)."""
-    return url if theme is None else f"{url}&theme={theme}"
+    colors (stage G3a) and from stage Y3 of v2.4.0 the language that the
+    settings remember, in the fragment with the key, which the browser never
+    sends."""
+    address = url if theme is None else f"{url}&theme={theme}"
+    # Only a language of the pages (Codex's read of the diff of Y3, 6).
+    return address if language not in LANGUAGES else f"{address}&language={language}"
 
 
 def _open_in_browser(url: str) -> object:
@@ -88,7 +91,7 @@ def run_gui(
     saved = _stop_once_on_ctrl_c()
     try:
         try:
-            address = launch_address(server.url, launch_theme())
+            address = launch_address(server.url, launch_theme(), launch_language())
             print("GUI address (it contains the launch key; do not share it):")
             print(address)
             print("Stop with Ctrl+C or the Quit button on the page.", flush=True)

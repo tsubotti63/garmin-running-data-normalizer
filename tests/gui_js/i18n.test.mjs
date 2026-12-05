@@ -9,6 +9,7 @@ import {
   chooseLanguage,
   countKey,
   formatMessage,
+  startLanguage,
   translate,
 } from "../../src/garmin_running_data_normalizer/gui/static/i18n.mjs";
 
@@ -27,6 +28,19 @@ test("the first available browser language is chosen by its primary subtag", () 
   assert.equal(chooseLanguage(AVAILABLE, null, ["fr-FR", "ja-JP", "en-US"]), "ja");
   assert.equal(chooseLanguage(AVAILABLE, null, ["EN-gb"]), "en");
   assert.equal(chooseLanguage(AVAILABLE, "de", ["ja"]), "ja");
+});
+
+test("a page starts in the language of its address, then of its tab, then of the browser (stage Y3 of v2.4.0)", () => {
+  // The address: the language that the settings remember, which a launch
+  // puts there, or the one of the page that opens the other one.
+  assert.equal(startLanguage(AVAILABLE, "ja", "en", ["en-US"]), "ja");
+  assert.equal(startLanguage(AVAILABLE, "en", "ja", ["ja-JP"]), "en");
+  // Without one, or with one that the pages do not have, as chooseLanguage.
+  for (const fromAddress of [null, undefined, "", "fr", "JA", 1, ["ja"]]) {
+    assert.equal(startLanguage(AVAILABLE, fromAddress, "ja", ["en-US"]), "ja", String(fromAddress));
+    assert.equal(startLanguage(AVAILABLE, fromAddress, null, ["ja-JP"]), "ja", String(fromAddress));
+    assert.equal(startLanguage(AVAILABLE, fromAddress, "de", ["fr-FR"]), "en", String(fromAddress));
+  }
 });
 
 test("unavailable or missing languages fall back to English", () => {

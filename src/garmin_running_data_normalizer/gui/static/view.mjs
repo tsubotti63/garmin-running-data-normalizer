@@ -8,7 +8,7 @@
 // the Snapshot Store when its laps are shown (stage X10 of v2.3.0), and
 // never changes them.
 
-import { chooseLanguage, translate } from "./i18n.mjs";
+import { startLanguage, translate } from "./i18n.mjs";
 import { ApiError, addressValue, callWithKey, readLaunchKey, readStorage, writeStorage } from "./launch.mjs";
 import {
   FINISHED_STATES,
@@ -1436,13 +1436,51 @@ function rememberOnHide() {
   }
 }
 
+// The language of the page, kept for this tab (a reload has no address).
+function takeLanguage(language) {
+  state.language = language;
+  writeStorage(LANGUAGE_STORAGE, language);
+  render();
+}
+
+// A choice of the language made before the page read the status (Codex's
+// read of the diff of Y3, 2): the generation of the settings is not known
+// yet, so that it is sent once the page took the status; where the status
+// cannot be read, the choice is not remembered, as nothing is.
+let statusTaken = false;
+let languageAsked = null;
+
 function changeLanguage(language) {
   if (LANGUAGES.includes(language)) {
-    state.language = language;
-    writeStorage(LANGUAGE_STORAGE, language);
-    render();
+    takeLanguage(language);
+    // The next launch opens in it (stage Y3 of v2.4.0), as in the colors.
+    if (statusTaken) {
+      rememberLanguage({ language, stamp: follower.stamp() });
+    } else {
+      languageAsked = language;
+    }
   }
 }
+
+// The language, with the stamp of the person's choice; a choice of before is
+// not sent.
+const rememberLanguage = sendLatest(async ({ language, stamp }) => {
+  const generation = await follower.current(stamp);
+  if (generation === null) {
+    return;
+  }
+  try {
+    const answer = await callApi("/api/settings/language", { language, generation });
+    if (staleAnswer(answer)) {
+      follower.heard(answer.generation);
+    } else if (generation === follower.generation()) {
+      state.settingsNotice = noticeOf(answer);
+    }
+  } catch (error) {
+    connectionFailure(error);
+  }
+  render();
+});
 
 // --- The tabs -------------------------------------------------------------
 
@@ -1459,7 +1497,7 @@ function toNormalize() {
   } catch {
     href = null;
   }
-  const address = normalizePageAddress(href, state.launchKey, state.theme);
+  const address = normalizePageAddress(href, state.launchKey, state.theme, state.language);
   if (address !== null) {
     tab.location.href = address;
   }
@@ -1474,9 +1512,15 @@ async function addressChanged() {
   // (stage X7 of v2.3.0); read before the key, whose reading clears the
   // address.
   const show = addressValue("show");
+  // And the language of the normalization page (stage Y3 of v2.4.0), which
+  // this page takes, as it is the one that the person sees there.
+  const language = addressValue("language");
   const key = readLaunchKey();
   if (key) {
     state.launchKey = key;
+  }
+  if (LANGUAGES.includes(language) && language !== state.language) {
+    takeLanguage(language);
   }
   if (output === "run" && state.connected) {
     await loadOutputs();
@@ -11639,12 +11683,18 @@ async function start() {
   const opening = addressValue("output");
   // And the changes since the output before (stage X7 of v2.3.0).
   const show = addressValue("show");
+  // And the language of the page that opened this one (stage Y3 of v2.4.0).
+  const addressLanguage = addressValue("language");
   state.launchKey = readLaunchKey();
   window.name = VIEW_TAB;
   state.theme = initialTheme();
   const catalogs = await Promise.all(LANGUAGES.map(loadCatalog));
   state.catalogs = Object.fromEntries(LANGUAGES.map((language, index) => [language, catalogs[index]]));
-  state.language = chooseLanguage(LANGUAGES, readStorage(LANGUAGE_STORAGE), navigator.languages ?? [navigator.language]);
+  state.language = startLanguage(LANGUAGES, addressLanguage, readStorage(LANGUAGE_STORAGE), navigator.languages ?? [navigator.language]);
+  if (state.language === addressLanguage) {
+    // A reload has no address: this tab keeps the language.
+    writeStorage(LANGUAGE_STORAGE, state.language);
+  }
   connect();
   render();
   try {
@@ -11652,6 +11702,11 @@ async function start() {
     state.productVersion = typeof status.product_version === "string" ? status.product_version : null;
     state.settings = status.settings !== null && typeof status.settings === "object" ? status.settings : {};
     follower.start(state.settings.generation);
+    statusTaken = true;
+    if (languageAsked !== null) {
+      rememberLanguage({ language: languageAsked, stamp: follower.stamp() });
+      languageAsked = null;
+    }
     state.hints = viewHintsShown(state.settings);
     state.shelf = shelfOpen(state.settings) ? "open" : "closed";
     // The layouts and the view as the settings remember them (stage K2 of

@@ -21,6 +21,18 @@ export function chooseLanguage(available, stored, browserLanguages) {
   return DEFAULT_LANGUAGE;
 }
 
+// The language that a page starts in (stage Y3 of v2.4.0): the one in its
+// address, which a launch puts there when the settings remember one, and a
+// page when it opens the other one, else this tab's choice, else the
+// browser's, else English, as chooseLanguage takes them. As the colors of
+// theme.js, it is known before anything is drawn.
+export function startLanguage(available, fromAddress, stored, browserLanguages) {
+  if (typeof fromAddress === "string" && available.includes(fromAddress)) {
+    return fromAddress;
+  }
+  return chooseLanguage(available, stored, browserLanguages);
+}
+
 // Fill {name} placeholders; a placeholder without a value stays visible.
 export function formatMessage(template, params = {}) {
   return template.replace(/\{([A-Za-z0-9_]+)\}/g, (placeholder, name) =>

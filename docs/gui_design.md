@@ -139,11 +139,16 @@ with the seconds of each step, and the results by data family (stage B1a).
   and the page takes no action; once it stopped, the line above the boxes
   says that the app has stopped and how to start it again. A connection lost
   on the way is told as any lost connection. The language and the help
-  panel keep working, since they do not use the server; "Show tips" and,
-  from v2.1.0, the colors of the page, whose choices the server remembers,
-  do not.
+  panel keep working, since they do not use the server (from v2.4.0 the
+  choice of the language is then not remembered); "Show tips" and, from
+  v2.1.0, the colors of the page, whose choices the server remembers, do
+  not.
 - The bar at the bottom stays on the screen, so that Quit and the language
-  can be reached without scrolling (v2.0.1, stage F2).
+  can be reached without scrolling (v2.0.1, stage F2). From v2.4.0 (stage Y3,
+  decision 20261118-1) the switch of the language has a globe before its
+  name, which says both languages ("Language (言語)" on the English page,
+  「言語（Language）」 on the Japanese one), so that it is found on a page of
+  either language.
 - After a run that finished, while no box changed, "Run normalization" can
   be pressed again, and a line under it says that it normalizes again with
   the name in the name field and that the output stays; in the way that
@@ -175,9 +180,10 @@ run that made its output (also one whose cancellation came after it), the
 outputs that runs made (the latest ten, for the check of an earlier output in
 stage B5), and whether the tips show, as the person last switched them. Only
 the names of places are kept, never what is in them, and never the place of an
-Export; the output name, the language, and the way to normalize are not
-remembered (from v2.2.0 the timezone is; see below). Places are remembered when a run makes its output, not
-when they are chosen, so that a place opened by mistake does not come back.
+Export; the output name and the way to normalize are not remembered (from
+v2.2.0 the timezone is, and from v2.4.0 the language; see below). Places are
+remembered when a run makes its output, not when they are chosen, so that a
+place opened by mistake does not come back.
 The file is `gui-settings.json` in this app's folder
 `garmin-running-data-normalizer`, in the place that the system keeps for each
 person's application data: `Library/Application Support` in the home folder
@@ -506,6 +512,29 @@ so that 2.0.x still reads the file and leaves the colors out.
 - While the page has no connection to the server, the choice cannot be
   changed, as "Show tips" cannot.
 
+From v2.4.0 (stage Y3, decision 20261118-1) the settings also remember the
+language that the person chose, as `language` (`en` or `ja`; another value is
+left out alone, as the colors), with `/api/settings/language`, which names a
+generation as the other changes do. The format stays 2, so that 2.3.0 reads
+the file, leaves the key out, and drops it when it writes the settings.
+
+- A launch puts the language after the key in the fragment
+  (`#key=…&language=ja`), as the colors, and a page that opens the other one
+  puts its own language there. A page starts in the language of its address,
+  else in this tab's choice (`sessionStorage`), else in the browser's, else in
+  English (`startLanguage` of `i18n.mjs`), and keeps a language from the
+  address for the tab, since a reload has no fragment. It reads it before the
+  key, whose reading removes the fragment, so that it never draws the page in
+  another language first.
+- The address comes first, unlike the colors of `theme.js`, which take this
+  tab's choice first and are set from the settings when the page has them:
+  nothing sets the language again from the settings, and the view page that
+  the normalization page opens again in its tab takes the language of that
+  page.
+- Forgetting the settings forgets the language. The pages that are open keep
+  theirs, and their tabs their choice, until the app starts again; the next
+  launch follows the browser.
+
 ## Architecture
 
 ```text
@@ -537,7 +566,8 @@ Local Snapshot Store and new output folders
 - From v2.1.0 the server also opens an output for the view page and answers
   its numbers in its own process (`/api/view/open` and `/api/view/series`),
   and remembers the colors and the items of the view page
-  (`/api/settings/theme` and `/api/settings/view`); see [The view
+  (`/api/settings/theme` and `/api/settings/view`), and from v2.4.0 the
+  language (`/api/settings/language`); see [The view
   page](#the-view-page-v210). From v2.2.0 `/api/settings/view` also takes the
   layout used last, the period, the grouping, the activity types, how one item
   is compared by year and in which month, and the conditions on the
@@ -2224,10 +2254,12 @@ Processing:
 
 - Every visible string comes from a message catalog (`en.json` and `ja.json`);
   page code contains no user-facing text.
-- The language follows the browser setting and can be switched on the page.
-  The choice is kept for the browser tab only. Each launch uses a new port,
-  which the browser treats as a new site, so the next launch follows the
-  browser setting again. Missing translations fall back to English.
+- The language follows the browser setting at the first launch and can be
+  switched on the page. From v2.4.0 the choice is remembered in the settings,
+  and a launch opens in it; up to v2.3.0 it was kept for the browser tab
+  only (each launch uses a new port, which the browser treats as a new site,
+  so the next launch followed the browser setting again). Missing
+  translations fall back to English.
 - Numbers and dates are formatted for the selected language.
 - Timezone suggestions come from the browser's list of IANA names; the server
   checks the name that is entered.

@@ -56,6 +56,7 @@ from .marks import MarkChangeError
 from .fit_reading import REASONS, Laps, activity_key, known_unavailable, read_laps
 from .shoe_work import WorkRequestError, work_answer, work_known, work_runs
 from .settings import (
+    LANGUAGES,
     SHELF_STATES,
     THEMES,
     SettingsStale,
@@ -65,6 +66,7 @@ from .settings import (
     launch_settings,
     recent_outputs,
     remember_hints,
+    remember_language,
     remember_theme,
     remember_view,
     remembered_store,
@@ -114,7 +116,8 @@ from ..view.series import (
 
 HOST = "127.0.0.1"
 LAUNCH_KEY_HEADER = "X-Launch-Key"
-LANGUAGES = ("en", "ja")
+# The languages of the pages (LANGUAGES) are those of gui.settings, which
+# remembers the one chosen from stage Y3 of v2.4.0.
 # The page sends a heartbeat every 30 seconds. Browsers may slow the timers of
 # background tabs to once a minute, and Safari stops those of a window hidden
 # with Command-H a few minutes later: with 10 minutes, the GUI stopped about
@@ -204,6 +207,7 @@ API_ROUTES = {
     "/api/open-output": "_api_open_output",
     "/api/settings/hints": "_api_settings_hints",
     "/api/settings/theme": "_api_settings_theme",
+    "/api/settings/language": "_api_settings_language",
     "/api/settings/view": "_api_settings_view",
     "/api/settings/layouts": "_api_settings_layouts",
     "/api/settings/marks": "_api_settings_marks",
@@ -961,6 +965,20 @@ class GuiRequestHandler(BaseHTTPRequestHandler):
             raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, "REQUEST_INVALID")
         try:
             notice = remember_theme(None if theme == "auto" else theme, generation=generation)
+        except SettingsStale as stale:
+            return _stale_answer(stale)
+        return {"remembered": notice is None, "notice": notice}
+
+    def _api_settings_language(self, payload: dict[str, Any]) -> dict[str, Any]:
+        # The person chose the language of the pages, and the next launch
+        # opens in it (stage Y3 of v2.4.0), as the colors: one of LANGUAGES,
+        # of a generation.
+        generation = _asked_generation(payload)
+        language = payload.get("language")
+        if language not in LANGUAGES:
+            raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, "REQUEST_INVALID")
+        try:
+            notice = remember_language(language, generation=generation)
         except SettingsStale as stale:
             return _stale_answer(stale)
         return {"remembered": notice is None, "notice": notice}
