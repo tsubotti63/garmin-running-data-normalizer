@@ -227,6 +227,13 @@ def write_view_export(root: Path, gear: bool = False, names: bool = False) -> Pa
                 "remSleepSeconds": 5400,
                 # The shape that the normalization reads.
                 "sleepScores": {"overall": {"value": 70 + offset % 20}},
+                # The sleep need that Garmin's Exports give (v2.4.0).
+                "sleepNeedDTO": {
+                    "actual": 450 + offset % 4 * 15,
+                    "baseline": 450,
+                    "feedback": "NO_CHANGE",
+                    "displayedForTheDay": True,
+                },
             }
             if offset % 25 == 0:
                 row.pop("sleepStartTimestampGMT")

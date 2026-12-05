@@ -958,6 +958,16 @@ def _normalize_datasets(
             performance_audit[dataset]["excluded_private_field_presence_counts"] = dict(
                 private_counts.get(dataset, {})
             )
+        # The build passes the sleep need of the Sleep rows without its
+        # private fields: the audit record takes their counts from it, only
+        # when there are any, as in a one-shot run (v2.4.0).
+        sleep_audit = performance_audit.get("sleep_daily")
+        if isinstance(sleep_audit, dict):
+            sleep_audit.pop("excluded_private_field_presence_counts", None)
+            if private_counts.get("sleep_daily"):
+                sleep_audit["excluded_private_field_presence_counts"] = dict(
+                    private_counts["sleep_daily"]
+                )
     # The build passes the daily rows and the Lactate Threshold candidates
     # narrowed to the fields of their dataset: in a Snapshot run, their audit
     # records take the fields that no field takes from the build, counted as

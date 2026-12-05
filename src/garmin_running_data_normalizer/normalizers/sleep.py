@@ -19,7 +19,26 @@ from .daily_metrics import (
     snapshot_numbers,
     value_source_names,
 )
+from .performance_metrics import PRIVATE_FIELD_NAMES
 from .unread_fields import UnreadFields
+
+# The sleep need that Garmin gives with a Sleep record (v2.4.0): the source
+# object, and for each field read from it, its field in the dataset, its name
+# in the object, and the form that the field takes. Its other fields are not
+# read: its private fields (a device, an account, or a time of the source)
+# are counted by name in the audit record, as those of Hill and Endurance are
+# (stage A3d-4b), and its calendar date and tracker preference are left out.
+SLEEP_NEED_SOURCE = "sleepNeedDTO"
+SLEEP_NEED_FIELDS = (
+    ("sleep_need_actual_minutes", "actual", "number"),
+    ("sleep_need_baseline_minutes", "baseline", "number"),
+    ("sleep_need_feedback", "feedback", "text"),
+    ("sleep_need_training_feedback", "trainingFeedback", "text"),
+    ("sleep_need_hrv_adjustment", "hrvAdjustment", "text"),
+    ("sleep_need_nap_adjustment", "napAdjustment", "text"),
+    ("sleep_need_sleep_history_adjustment", "sleepHistoryAdjustment", "text"),
+    ("sleep_need_displayed_for_the_day", "displayedForTheDay", "boolean"),
+)
 
 SLEEP_STAGE_ALIASES = (
     ("deepSleepSeconds", "deep_sleep_seconds"),
@@ -138,6 +157,89 @@ def _sleep_score(
         row.get("sleepScore"),
     )
     return alias_value(_number(value, values, "sleep_score") for value in candidates)
+
+
+def sleep_need_values(row: dict[str, Any], values: ValueReader | None = None) -> dict[str, Any]:
+    """The fields of the sleep need of a Sleep record (v2.4.0), each as it
+    takes its value; none when the record holds no sleep need object, as a
+    score object of another form gives no score."""
+    need = row.get(SLEEP_NEED_SOURCE)
+    if not isinstance(need, dict):
+        return {field: None for field, _name, _form in SLEEP_NEED_FIELDS}
+    reader = ValueReader() if values is None else values
+    result: dict[str, Any] = {}
+    for field, name, form in SLEEP_NEED_FIELDS:
+        value = need.get(name)
+        if form == "number":
+            result[field] = reader.number(value, field)
+        elif form == "text":
+            result[field] = reader.text(value, field)
+        else:
+            result[field] = reader.boolean(value, field)
+    return result
+
+
+def _private_names(value: Any) -> set[str]:
+    """The private field names anywhere in a value: in an object, also in the
+    objects and lists that it holds."""
+    found: set[str] = set()
+    if isinstance(value, dict):
+        found |= PRIVATE_FIELD_NAMES & set(value)
+        for item in value.values():
+            found |= _private_names(item)
+    elif isinstance(value, list):
+        for item in value:
+            found |= _private_names(item)
+    return found
+
+
+def sleep_need_private_fields(row: dict[str, Any]) -> frozenset[str]:
+    """The private fields that the sleep need object of a Sleep record holds,
+    anywhere in it."""
+    return frozenset(_private_names(row.get(SLEEP_NEED_SOURCE)))
+
+
+# The forms that stand for an object or a list where a field of the sleep
+# need is read; reading them again keeps them, as a Snapshot run reads what
+# the build passes.
+_FORMS = ({"form": "object"}, {"form": "list"})
+
+
+def _as_read_value(value: Any) -> Any:
+    # An object or a list where a field of the sleep need is read is a value
+    # of another form; it goes on as its form only, so that nothing it holds,
+    # such as a private field, reaches the audit record or the build.
+    if isinstance(value, dict):
+        return value if value in _FORMS else {"form": "object"}
+    if isinstance(value, list):
+        return {"form": "list"}
+    return value
+
+
+def sleep_need_as_read(need: Any) -> Any:
+    """The sleep need object as Sleep reads it, in a one-shot run and as the
+    Snapshot build passes it: narrowed to the fields that Sleep reads, each
+    an object or a list given as its form only, so without the private
+    fields; a list in place of the object is an empty object, and a single
+    value of another form goes on as it is."""
+    if isinstance(need, list):
+        return {}
+    if not isinstance(need, dict):
+        return need
+    names = {name for _field, name, _form in SLEEP_NEED_FIELDS}
+    return {name: _as_read_value(value) for name, value in need.items() if name in names}
+
+
+def sleep_row_as_read(row: dict[str, Any]) -> dict[str, Any]:
+    """A Sleep record with its sleep need object as Sleep reads it: the record
+    itself when that changes nothing, otherwise a copy."""
+    if SLEEP_NEED_SOURCE not in row:
+        return row
+    need = row[SLEEP_NEED_SOURCE]
+    as_read = sleep_need_as_read(need)
+    if as_read == need:
+        return row
+    return {**row, SLEEP_NEED_SOURCE: as_read}
 
 
 def _normalize_record(
@@ -272,6 +374,8 @@ SLEEP_DAILY_FIELDS = (
     # The marks of the values filled from another source field (stage A4d-2).
     "sleep_day_source",
     "sleep_duration_source",
+    # The sleep need (v2.4.0).
+    *(field for field, _name, _form in SLEEP_NEED_FIELDS),
 )
 
 # The source fields of each value field (stage A3d-1); the other fields are the
@@ -294,6 +398,7 @@ SLEEP_VALUE_SOURCES = {
     "sleep_stage_rem_minutes": ("remSleepSeconds", "rem_sleep_seconds"),
     "sleep_score": ("sleepScores", "overallScore", "sleepScore"),
     "sleep_awake_minutes": ("awakeSleepSeconds", "awake_sleep_seconds"),
+    **{field: (SLEEP_NEED_SOURCE,) for field, _name, _form in SLEEP_NEED_FIELDS},
 }
 SLEEP_FIELDS_WITHOUT_VALUES = (
     "sleep_day",
@@ -399,6 +504,7 @@ def _public_sleep_review_row(
         "sleep_source_available_for_analysis_flag": False,
         "sleep_day_source": None,
         "sleep_duration_source": None,
+        **{field: None for field, _name, _form in SLEEP_NEED_FIELDS},
     }
 
 
@@ -432,7 +538,15 @@ def normalize_sleep_daily_assets(
     unread = UnreadFields(SLEEP_SOURCE_FIELDS)
     aliases = AliasDisagreements()
     duration_source_counts: Counter[str] = Counter()
-    for raw in source_rows:
+    # The rows that hold each private field of their sleep need, counted as
+    # the fields that Sleep does not read are (v2.4.0).
+    private_counts: Counter[str] = Counter()
+    for original in source_rows:
+        # The sleep need object as the Snapshot build passes it, so that a
+        # one-shot run reads, leaves out, and counts a row as a Snapshot run
+        # of the same Export does; its private fields are counted from the
+        # row as the Export gives it.
+        raw = sleep_row_as_read(original)
         if left_out.add_mark(raw):
             continue
         _start_gmt, start_local = _timestamps(
@@ -453,6 +567,8 @@ def normalize_sleep_daily_assets(
             left_out.add(raw, reason)
             continue
         unread.add(raw)
+        for name in sleep_need_private_fields(original):
+            private_counts[name] += 1 + copies_within_snapshots(snapshot_numbers(raw))
         window_minutes = None
         if start_local is not None and end_local is not None:
             window_minutes = (
@@ -493,6 +609,7 @@ def normalize_sleep_daily_assets(
             alternatives["sleep_score"] = held
         aliases.add(alternatives, snapshot_numbers(raw))
         duration, duration_source, disagreeing = _sleep_duration_seconds(raw, values)
+        need = sleep_need_values(raw, values)
         # Copies within one Snapshot count as in a one-shot run (stage A3b).
         duration_source_counts[duration_source] += 1 + copies_within_snapshots(
             snapshot_numbers(raw)
@@ -519,6 +636,7 @@ def normalize_sleep_daily_assets(
                 "sleep_source_available_for_analysis_flag": available,
                 "sleep_day_source": sleep_day_source,
                 "sleep_duration_source": duration_source,
+                **need,
                 "_sleep_duration_alternatives": [value / 60.0 for value in disagreeing],
                 "_value_problems": values.problems,
             }
@@ -549,6 +667,10 @@ def normalize_sleep_daily_assets(
     result.audit["null_fallback_count"] = duration_source_counts["null_fallback"]
     result.audit["direct_aliases_disagree_count"] = duration_source_counts["direct_aliases_disagree"]
     result.audit.update(aliases.audit_fields())
+    # Only when there are any, so that the audit record of an Export without
+    # them is as before (v2.4.0).
+    if private_counts:
+        result.audit["excluded_private_field_presence_counts"] = dict(sorted(private_counts.items()))
     return result
 
 
@@ -556,8 +678,14 @@ __all__ = [
     "SLEEP_DAILY_FIELDS",
     "SLEEP_DIRECT_DURATION_ALIASES",
     "SLEEP_FIELDS_WITHOUT_VALUES",
+    "SLEEP_NEED_FIELDS",
+    "SLEEP_NEED_SOURCE",
     "SLEEP_VALUE_SOURCES",
     "normalize_sleep",
     "normalize_sleep_daily_assets",
     "sleep_left_out_reason",
+    "sleep_need_as_read",
+    "sleep_need_private_fields",
+    "sleep_need_values",
+    "sleep_row_as_read",
 ]

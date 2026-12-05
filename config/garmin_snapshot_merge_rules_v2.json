@@ -110,7 +110,7 @@
     "policy": "passed_to_run_all_as_marks_without_a_key_and_left_out_as_in_a_one_shot_run",
     "same_content": "passed_once_with_one_snapshot_number_per_occurrence"
   },
-  "merge_rules_version": "garmin_snapshot_merge_rules:v2.17",
+  "merge_rules_version": "garmin_snapshot_merge_rules:v2.18",
   "names_of_one_field": {
     "activities": [
       [

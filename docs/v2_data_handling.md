@@ -1239,7 +1239,13 @@ These apply to Activities, Gear, `activity_gear`, and Personal Records.
     Threshold candidates read `metaData` from the history files and
     `trainingMethod` from the heart-rate zones. The private fields of Hill
     and Endurance are counted apart, in
-    `excluded_private_field_presence_counts`, and not again. The HRV daily
+    `excluded_private_field_presence_counts`, and not again. Starting with
+    v2.4.0, Sleep reads `sleepNeedDTO`, and of it only the fields that it
+    takes; the names inside it are not counted here, and its private fields
+    (the names of Hill and Endurance, such as `deviceId`, `userProfilePk`,
+    and `timestampGmt`) are counted apart in the same way, in the rows that
+    Sleep keeps, only when there are any (see
+    [Wellness and Daily Metrics](wellness_metrics.md#dataset-contracts)). The HRV daily
     dataset reads FIT files only, whose messages the FIT audit counts.
   - A Snapshot run counts the fields of the records that the build passes,
     each copy within one Snapshot as in a one-shot run, so a Snapshot run of
@@ -2357,7 +2363,16 @@ takes at most about 25 seconds.
     in the build's merge summary.
   - The Hill and Endurance audit records count the private fields of the
     rows (`excluded_private_field_presence_counts`), which the build leaves
-    out of what it writes.
+    out of what it writes. Starting with v2.4.0 (merge rules v2.18), the
+    build passes the `sleepNeedDTO` object of a Sleep row narrowed to the
+    fields that Sleep reads, and the Sleep audit record counts the private
+    fields of the object in the same way, only when there are any. A
+    one-shot run reads the object as the build passes it, so that both
+    runs leave out and count its rows alike. A Sleep record that gains the
+    object in a later Snapshot counts in the build's
+    `changed_record_count` of `sleep_daily`, as a daily record that gains
+    any field that the build passes does; its normalized values do not
+    disagree.
   - A VO2max record of the `MetricsMaxMetData` files keeps its activity
     (`source_activity_id`), which the build dropped (merge rules v2.10).
   - `qa/relationship_summary.json` gives the counters `relationship_*` and

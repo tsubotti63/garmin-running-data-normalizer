@@ -84,7 +84,14 @@ from ..normalizers.source_records import (
     list_items,
     mark_holds_a_value,
 )
-from ..normalizers.sleep import SLEEP_SOURCE_FIELDS, SLEEP_VALUE_SOURCES, sleep_left_out_reason
+from ..normalizers.sleep import (
+    SLEEP_NEED_SOURCE,
+    SLEEP_SOURCE_FIELDS,
+    SLEEP_VALUE_SOURCES,
+    sleep_left_out_reason,
+    sleep_need_as_read,
+    sleep_need_private_fields,
+)
 from ..normalizers.training_history import (
     TRAINING_HISTORY_SOURCE_FIELDS,
     TRAINING_HISTORY_VALUE_SOURCES,
@@ -386,12 +393,16 @@ def _unread_field_counts(
     return dict(sorted(counts.items()))
 
 
-def _private_field_counts(rows: dict[str, tuple[dict[str, Any], list[int]]]) -> dict[str, int]:
-    """The rows that hold each private field, counted as above."""
+def _private_field_counts(
+    dataset: str, rows: dict[str, tuple[dict[str, Any], list[int]]]
+) -> dict[str, int]:
+    """The rows that hold each private field, counted as above: for Sleep,
+    those of the sleep need object of its rows (v2.4.0)."""
     counts: Counter[str] = Counter()
     for row, numbers in rows.values():
         weight = 1 + copies_within_snapshots(numbers)
-        for name in PRIVATE_FIELD_NAMES & set(row):
+        names = sleep_need_private_fields(row) if dataset == "sleep_daily" else PRIVATE_FIELD_NAMES & set(row)
+        for name in names:
             counts[name] += weight
     return dict(sorted(counts.items()))
 
@@ -579,7 +590,7 @@ def _daily_definition(
                 "sleepDuration", "deepSleepSeconds", "deep_sleep_seconds",
                 "lightSleepSeconds", "light_sleep_seconds", "remSleepSeconds",
                 "rem_sleep_seconds", "awakeSleepSeconds", "awake_sleep_seconds",
-                "sleepScores", "overallScore", "sleepScore",
+                "sleepScores", "overallScore", "sleepScore", SLEEP_NEED_SOURCE,
             ),
             None,
         ),
@@ -867,6 +878,9 @@ def _dataset_records(
                 result.append((dataset, str(index), row, None))
                 continue
             record = {field: row[field] for field in fields if field in row}
+            if SLEEP_NEED_SOURCE in record:
+                # Without its private fields, which the build counts (v2.4.0).
+                record[SLEEP_NEED_SOURCE] = sleep_need_as_read(record[SLEEP_NEED_SOURCE])
             if source_series is not None and "vo2MaxSourceSeries" not in record:
                 record["vo2MaxSourceSeries"] = source_series
             calendar_date = daily_calendar_date(record.get("calendarDate") or record.get("date"))
@@ -2374,6 +2388,13 @@ def build_approved_input(
                             _stable_json([sorted(read), row]), (row, read, [])
                         )
                         numbers.append(acquisition_order)
+                        # The Sleep rows whose sleep need holds private
+                        # fields, which the build leaves out (v2.4.0).
+                        if dataset == "sleep_daily" and sleep_need_private_fields(row):
+                            _row, numbers = private_rows[dataset].setdefault(
+                                _stable_json(row), (row, [])
+                            )
+                            numbers.append(acquisition_order)
                 if not readable and detected_family != "unclassified":
                     leave_out(acquisition_order, logical_name, size, JSON_NOT_READABLE)
                     continue
@@ -3021,7 +3042,7 @@ def build_approved_input(
                 "family_source_record_counts": _content_counts(lactate_row_numbers),
             },
             "private_field_counts": {
-                dataset: _private_field_counts(by_content)
+                dataset: _private_field_counts(dataset, by_content)
                 for dataset, by_content in sorted(private_rows.items())
             },
             # Runtime only: the fields of the daily rows and the Lactate

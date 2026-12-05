@@ -1,7 +1,7 @@
 {
   "dataset_count": 17,
   "doctor_json_sha256": "21c0d1a1e40e99e5634001ebe08ea5945ccb53b83125ffa10e8d9461ca028af5",
-  "field_count": 247,
+  "field_count": 255,
   "fixture": "examples/synthetic/garmin_export",
   "format": "garmin-running-data-normalizer-v1-4-diagnostics-expected-vector-v1",
   "generated_path_count": 50,

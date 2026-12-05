@@ -1172,8 +1172,8 @@ class ShelfTest(unittest.TestCase):
 
 class ItemTableTest(unittest.TestCase):
     def test_the_items_read_fields_that_the_output_has(self) -> None:
-        self.assertEqual(len(ITEMS), 38)
-        self.assertEqual(len(ITEMS_BY_KEY), 38)
+        self.assertEqual(len(ITEMS), 39)
+        self.assertEqual(len(ITEMS_BY_KEY), 39)
         for item in ITEMS:
             with self.subTest(item=item.key):
                 if item.field is None:

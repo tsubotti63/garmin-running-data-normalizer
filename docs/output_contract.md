@@ -99,6 +99,11 @@ duration null and listed in `disagreeing_fields`, with the
 may be used as
 `context_only` analysis context, while `needs_review` and excluded rows remain
 ineligible.
+Starting with v2.4.0, Sleep rows add the `sleep_need_*` fields, the sleep
+need that Garmin gives with a Sleep record, as the Export gives it; the
+private fields of its object are left out and counted in
+`excluded_private_field_presence_counts` of `audit/sleep_daily.json` (see
+[Wellness and Daily Metrics](wellness_metrics.md#dataset-contracts)).
 
 The Dataset Catalog, Dataset Relationship Catalog, and Analysis Handoff
 Specification are normative human-readable guidance projected from those

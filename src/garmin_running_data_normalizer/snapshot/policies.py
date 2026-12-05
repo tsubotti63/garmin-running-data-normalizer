@@ -309,8 +309,11 @@ FUTURE_READY_DATASETS = ("health_status",)
 # field across time points when a record uses more than one of them: the last
 # time point that holds any of them gives the names that go on, and a change
 # is listed once, under the names joined by "|" (stage A4d-1). From v2.17, so
-# does it the two names of the start of an Activity (stage A4d-2).
-MERGE_RULES_VERSION = "garmin_snapshot_merge_rules:v2.17"
+# does it the two names of the start of an Activity (stage A4d-2). From v2.18,
+# the build passes the sleep need object of a Sleep row narrowed to the
+# fields that Sleep reads, and counts its private fields, which it leaves out,
+# as it counts those of Hill and Endurance (v2.4.0).
+MERGE_RULES_VERSION = "garmin_snapshot_merge_rules:v2.18"
 MERGE_RULES: dict[str, Any] = {
     "merge_rules_version": MERGE_RULES_VERSION,
     "store_policy_registry_version": REGISTRY_VERSION,
