@@ -710,6 +710,10 @@ DATASET_FIELDS = {
         "sleep_normalization_status", "sleep_limitation_type", "sleep_reason_code",
         "sleep_source_available_for_analysis_flag", "sleep_day_source",
         "sleep_duration_source",
+        "sleep_need_actual_minutes", "sleep_need_baseline_minutes",
+        "sleep_need_feedback", "sleep_need_training_feedback",
+        "sleep_need_hrv_adjustment", "sleep_need_nap_adjustment",
+        "sleep_need_sleep_history_adjustment", "sleep_need_displayed_for_the_day",
         "disagreeing_fields",
     ),
     "uds_daily": (
@@ -2457,7 +2461,7 @@ def _field_descriptor(dataset: str, field: str) -> dict[str, Any]:
         "sleep_stage_available_flag", "sleep_score_available_flag",
         "sleep_source_available_for_analysis_flag", "raw_has_body_battery",
         "raw_has_all_day_stress", "raw_has_body_battery_feedback",
-        "training_readiness_valid_sleep",
+        "training_readiness_valid_sleep", "sleep_need_displayed_for_the_day",
     }
     integer_fields = {
         "session_ordinal", "lap_ordinal_within_session", "lap_index",
@@ -2468,6 +2472,7 @@ def _field_descriptor(dataset: str, field: str) -> dict[str, Any]:
         "source_activity_id", "sub_sport_code",
     }
     numeric_fields = {
+        "sleep_need_actual_minutes", "sleep_need_baseline_minutes",
         "distance_m", "duration_sec", "avg_hr", "max_hr", "avg_power",
         "max_power", "avg_run_cadence", "activity_training_load",
         "maximum_meters", "value", "elapsed_time_sec", "timer_time_sec",

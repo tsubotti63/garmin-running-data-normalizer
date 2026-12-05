@@ -104,6 +104,7 @@ const ITEM_KEYS = {
   acwr: "view.item.acwr",
   endu: "view.item.endu",
   hill: "view.item.hill",
+  sneed: "view.item.sneed",
 };
 
 // How the page writes each item: its unit on the page, the factor from the
@@ -152,6 +153,7 @@ export const ITEM_FORMATS = {
   acwr: { unit: "raw", factor: 1, digits: 2 },
   endu: { unit: "raw", factor: 1, digits: 0 },
   hill: { unit: "raw", factor: 1, digits: 0 },
+  sneed: { unit: "hm", factor: 1, digits: 0 },
 };
 
 const UNIT_KEYS = {

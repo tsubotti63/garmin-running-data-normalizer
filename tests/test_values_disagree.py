@@ -21,7 +21,7 @@ from garmin_running_data_normalizer.diagnostics.support_bundle import (
 )
 from garmin_running_data_normalizer import output_experience
 from garmin_running_data_normalizer import run_all as run_all_module
-from garmin_running_data_normalizer.normalizers.sleep import normalize_sleep_daily_assets
+from garmin_running_data_normalizer.normalizers.sleep import SLEEP_NEED_FIELDS, normalize_sleep_daily_assets
 from garmin_running_data_normalizer.run_all import run_all
 from garmin_running_data_normalizer.standalone import (
     StandaloneHandoffError,
@@ -182,8 +182,11 @@ def write_agreeing_export(root: Path) -> Path:
 def values_digest(output: Path) -> str:
     """Digest the normalized values and analysis tables without the stage A2a
     additions, nor the marks of filled values and the number of a FIT
-    sub-sport that stage A4d-2 adds."""
-    new_fields = {"disagreeing_fields", "start_time_source", "sleep_day_source", "sleep_duration_source", "sub_sport_code"}
+    sub-sport that stage A4d-2 adds, nor the sleep need that v2.4.0 adds."""
+    new_fields = {
+        "disagreeing_fields", "start_time_source", "sleep_day_source", "sleep_duration_source", "sub_sport_code",
+        *(field for field, _name, _form in SLEEP_NEED_FIELDS),
+    }
     new_columns = {"disagreeing_fields", "hill_disagreeing_fields", "endurance_disagreeing_fields", "start_time_source"}
     digest = hashlib.sha256()
     for path in sorted((output / "normalized").glob("*.json")):

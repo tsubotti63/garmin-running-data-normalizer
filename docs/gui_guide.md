@@ -2079,7 +2079,7 @@ values are made):
 | Total time ÷ total distance (calculated by this app) | Average pace |
 | Time-weighted mean (calculated by this app) | Average heart rate; Cadence; Power; Vertical oscillation; Ground contact time; Ground contact time (%); Ground contact time balance; Vertical ratio; Stride length |
 | Maximum in the period | Maximum heart rate |
-| Mean of the days with a value | Resting heart rate; Stress level, daily average; Body Battery charged; Body Battery drained; Sleep time; Deep sleep; Light sleep; REM sleep; Sleep score; HRV (reference value); Endurance score; Hill score |
+| Mean of the days with a value | Resting heart rate; Stress level, daily average; Body Battery charged; Body Battery drained; Sleep time; Deep sleep; Light sleep; REM sleep; Sleep score; HRV (reference value); Endurance score; Hill score; Sleep need |
 | Mean per day of the days with a value | Steps |
 | Mean of the records (combined by this app) | VO2 Max; Race prediction 5K; Race prediction 10K; Race prediction half marathon; Race prediction marathon; Training readiness; Acute load; Chronic load; Load ratio |
 

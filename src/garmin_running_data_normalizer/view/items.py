@@ -132,6 +132,9 @@ ITEMS = (
     Item("acwr", "est", "acute_training_load_daily", "daily_acute_chronic_workload_ratio", OBSERVED, None),
     Item("endu", "est", "endurance_score_daily", "overall_score", DAILY, None),
     Item("hill", "est", "hill_score_daily", "overall_score", DAILY, None),
+    # The sleep need that Garmin gives with a Sleep record (v2.4.0); as the
+    # sleep score, a value of the record, of the sleeps that may be used only.
+    Item("sneed", "est", "sleep_daily", "sleep_need_actual_minutes", DAILY, "minute", sleep=True),
 )
 ITEMS_BY_KEY = {item.key: item for item in ITEMS}
 # The items of the first time that the page opens (decided on 2026-10-26).

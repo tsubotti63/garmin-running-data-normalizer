@@ -48,7 +48,7 @@ by `vo2max_source_series`; neither series overwrites the other.
 | Dataset | Stable key | Public fields | Interpretation boundary |
 |---|---|---|---|
 | `race_prediction_daily` | `calendar_date`, `observation_timestamp` | date, source observation timestamp, and 5K/10K/Half/Marathon predictions | Garmin algorithm predictions, not measured race results or calculations made by this package |
-| `sleep_daily` | `sleep_day` | `sleep_day`, local start/end, sleep-window and duration minutes, stage minutes, score, awake minutes, availability flags, normalization/reason fields | Exact canonical duplicates collapse deterministically with audit counts; duplicates whose values differ keep one row with the differing fields null and listed in `disagreeing_fields`, and only a start, end, or window that differs makes the row `needs_review`; missing/invalid windows remain reviewable; `sleep_duration_minutes_ex_awake` sums observed finite deep/light/REM stages when present, otherwise uses an agreeing approved direct source alias or remains null; awake time is never derived |
+| `sleep_daily` | `sleep_day` | `sleep_day`, local start/end, sleep-window and duration minutes, stage minutes, score, awake minutes, availability flags, normalization/reason fields, and from v2.4.0 the sleep need fields | Exact canonical duplicates collapse deterministically with audit counts; duplicates whose values differ keep one row with the differing fields null and listed in `disagreeing_fields`, and only a start, end, or window that differs makes the row `needs_review`; missing/invalid windows remain reviewable; `sleep_duration_minutes_ex_awake` sums observed finite deep/light/REM stages when present, otherwise uses an agreeing approved direct source alias or remains null; awake time is never derived |
 | `uds_daily` | `calendar_date` | date; steps, distance, calories and heart-rate fields; Body Battery charged/drained; total stress values; three `raw_has_*` flags | Sparse generation-specific source context; excluded respiration, detailed stress, hydration, and private provenance are not reconstructed |
 | `acute_training_load_daily` | `calendar_date`, `observation_timestamp` | date, source timestamp, ACWR fields, and acute/chronic load values | Garmin source values only; the ratio is not recalculated when absent |
 | `training_readiness_daily` | `calendar_date`, `observation_timestamp` | date and source timestamp; readiness score/level/recovery; ACWR, stress-history, HRV and sleep factors; acute load; HRV weekly average; valid-sleep and sleep-score fields | HRV-labelled fields are Garmin source-provided readiness components, not HRV values calculated by this package |
@@ -60,6 +60,28 @@ Starting with v2.0.0, every row also has `disagreeing_fields`, and Sleep rows
 have `sleep_day_source` and `sleep_duration_source`, which name the source
 field of the day and how the duration was made (see
 [Values taken from several source fields](v2_data_handling.md#values-taken-from-several-source-fields)).
+
+Starting with v2.4.0, Sleep rows also have the sleep need that Garmin gives
+with a Sleep record in its `sleepNeedDTO` object, as the Export gives it:
+`sleep_need_actual_minutes` (`actual`), `sleep_need_baseline_minutes`
+(`baseline`), `sleep_need_feedback` (`feedback`),
+`sleep_need_training_feedback` (`trainingFeedback`),
+`sleep_need_hrv_adjustment` (`hrvAdjustment`), `sleep_need_nap_adjustment`
+(`napAdjustment`), `sleep_need_sleep_history_adjustment`
+(`sleepHistoryAdjustment`), and `sleep_need_displayed_for_the_day`
+(`displayedForTheDay`). They are null when a record has no such object, and
+a value of another form is null with `DATA_VALUE_INVALID`; an object or a
+list given for one of them is kept in the audit record as its form only
+(`{"form": "object"}` or `{"form": "list"}`), so two such values are one
+value, and a list given for the object is read as an empty object; a row
+whose object holds no field that Sleep reads holds no value in it. These are
+Garmin's values; this package neither calculates nor interprets a sleep need.
+The object's private fields, the names that Hill and Endurance leave out
+(such as `deviceId`, `userProfilePk`, and `timestampGmt`), are never read:
+`audit/sleep_daily.json` counts the rows that Sleep keeps that hold each of
+them, anywhere in the object, in `excluded_private_field_presence_counts`,
+only when there are any. Its `calendarDate` and `preferredActivityTracker`
+are not read either.
 
 ## HRV source definition
 
