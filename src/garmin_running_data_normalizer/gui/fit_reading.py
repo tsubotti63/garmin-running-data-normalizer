@@ -124,9 +124,15 @@ REASONS = (
     "fit_missing",
     "fit_too_large",
     "fit_changed",
+    "fit_too_many",
     "fit_not_activity",
     "laps_differ",
 )
+# The states of fit.lap_kinds where it stopped reading the laps and sessions
+# of a FIT file past MAX_LAPS laps or MAX_SESSIONS sessions, which give
+# fit_too_many (stage Y2 of v2.4.0; up to 2.3.0 they gave fit_not_activity,
+# Codex's review of 2.3.0).
+TOO_MANY = frozenset({"too_many_laps", "too_many_sessions"})
 # The values of a lap that are compared with the FIT file's, by their names
 # in fit.lap_kinds and in the output.
 COMPARED = (
@@ -860,6 +866,8 @@ def _laps(data: bytes, ordinal: int, rows: list[dict[str, Any]]) -> Laps:
 def _laps_of_kinds(kinds: Any, ordinal: int, rows: list[dict[str, Any]]) -> Laps:
     """The laps of the session ``ordinal`` of the FIT file whose kinds were
     read (``kinds``, of fit.lap_kinds), tied to the rows of the output."""
+    if kinds.status in TOO_MANY:
+        raise _Unavailable("fit_too_many")
     if kinds.status != "parsed_activity" or ordinal >= len(kinds.sessions):
         raise _Unavailable("fit_not_activity")
     fit_laps = kinds.sessions[ordinal].laps

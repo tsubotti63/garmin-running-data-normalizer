@@ -53,6 +53,7 @@ NOT_COUNTED = (
     "fit_missing",
     "fit_too_large",
     "fit_changed",
+    "fit_too_many",
     "fit_not_activity",
     "laps_differ",
     "store_unreadable",

@@ -171,8 +171,8 @@ NO_WORDS_FOR_ONE = {
     **{
         f"view.shoes.work.reason.{name}": LABEL
         for name in (
-            "unknown_kinds", "no_laps", "key_shared", "no_link", "fit_missing", "fit_too_large", "fit_changed", "fit_not_activity",
-            "laps_differ", "store_unreadable",
+            "unknown_kinds", "no_laps", "key_shared", "no_link", "fit_missing", "fit_too_large", "fit_changed", "fit_too_many",
+            "fit_not_activity", "laps_differ", "store_unreadable",
         )
     },
     # The grounds of a period (stage X6 of v2.3.0): in English, the count

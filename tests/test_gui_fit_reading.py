@@ -597,10 +597,28 @@ class ReadLapsTest(Fixture):
         with mock.patch.object(fit_reading, "MAX_FIT_BYTES", size - 1):
             self.assertReason(read_laps(output, files, key, store), "fit_too_large")
 
+    def test_a_fit_file_with_too_many_laps_or_sessions(self) -> None:
+        # Stage Y2 of v2.4.0: where fit.lap_kinds stops reading past MAX_LAPS
+        # laps or MAX_SESSIONS sessions, the reason is fit_too_many; up to
+        # 2.3.0 it was fit_not_activity (Codex's review of 2.3.0, finding 1).
+        output, store, files, key, digest = self.copy()
+        self.assertEqual((lap_kinds.MAX_LAPS, lap_kinds.MAX_SESSIONS), (10_000, 1_000))
+        self.assertEqual(fit_reading.TOO_MANY, frozenset({"too_many_laps", "too_many_sessions"}))
+        for name, value in (("MAX_LAPS", 2), ("MAX_LAPS", 0), ("MAX_SESSIONS", 0)):
+            with self.subTest(limit=name, value=value), mock.patch.object(lap_kinds, name, value):
+                self.assertReason(read_laps(output, files, key, store), "fit_too_many")
+        for status in sorted(fit_reading.TOO_MANY):
+            with self.subTest(status=status), mock.patch.object(fit_reading, "read_lap_kinds", return_value=lap_kinds.LapKinds(status)):
+                self.assertReason(read_laps(output, files, key, store), "fit_too_many")
+        self.assertEqual(read_laps(output, files, key, store).status, "laps")
+
     def test_a_fit_file_not_read_as_an_activity(self) -> None:
         output, store, files, key, digest = self.copy()
-        with mock.patch.object(lap_kinds, "MAX_LAPS", 2):
-            self.assertReason(read_laps(output, files, key, store), "fit_not_activity")
+        # The other states of fit.lap_kinds than an activity read whole give
+        # fit_not_activity, as before (stage Y2 of v2.4.0).
+        for status in ("parsed_non_activity", "session_lap_allocation_conflict", "truncated", "undefined_local_message", "bad_file_crc"):
+            with self.subTest(status=status), mock.patch.object(fit_reading, "read_lap_kinds", return_value=lap_kinds.LapKinds(status)):
+                self.assertReason(read_laps(output, files, key, store), "fit_not_activity")
         # A session that the FIT file does not have (its number 1 of one).
         session_key = f"fit_session:{digest}:1"
         rewrite(output, files, LINKS, [{**load(output / LINKS)[0], "fit_session_key": session_key}])
@@ -657,6 +675,7 @@ class ReadLapsTest(Fixture):
                 "fit_missing",
                 "fit_too_large",
                 "fit_changed",
+                "fit_too_many",
                 "fit_not_activity",
                 "laps_differ",
             ),

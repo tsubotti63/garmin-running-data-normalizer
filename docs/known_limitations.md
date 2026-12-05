@@ -305,8 +305,9 @@ the data, which v2.0.0 changed, are in
   such a store otherwise as before), or from a FIT file over 32 MiB (the
   normalizer reads FIT files up to 128 MiB). Nor are they shown from a FIT
   file that holds more than 10,000 laps or 1,000 sessions: the view page stops
-  reading it there, and the window of the laps says that the file could not be
-  read as the record of an activity.
+  reading its laps and sessions there, and the window of the laps says so
+  (from v2.4.0; up to v2.3.0, it said that the file could not be read as the
+  record of an activity).
 - Starting with v2.3.0, the work laps of the shoes (Active and Interval, as
   the watch recorded the kinds in the FIT files) are counted under the same
   conditions as the laps of an activity. Laps of no known kind are never

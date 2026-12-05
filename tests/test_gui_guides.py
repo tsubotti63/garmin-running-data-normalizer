@@ -3906,12 +3906,29 @@ class GuiGuideTest(unittest.TestCase):
         # Stage X12g of v2.3.0 (Codex's whole review of 6bd89fb before X12f,
         # and the Human's 「1 進めてよい」): the guides of main say that a FIT
         # file of more than 10,000 laps or 1,000 sessions is not read for its
-        # laps, and Known Limitations gives that limit; the code is left for a
-        # later version (the lists of Compare with the output before are held
-        # by tests/test_view_changes.py).
+        # laps, and Known Limitations gives that limit (the lists of Compare
+        # with the output before are held by tests/test_view_changes.py).
+        # Stage Y2 of v2.4.0 gave that file a reason of its own, fit_too_many:
+        # the sentences say it from 2.4.0, and what the window said up to
+        # 2.3.0; the words of 2.3.0 alone are not left. The file is read, its
+        # laps and sessions only up to the limit, so the sentences say that
+        # its laps are not shown, not that it is not read (Codex's read of the
+        # diff of Y2, 1).
         said = {
-            "ja": ('ラップが 10,000 を超えるか、セッションが 1,000 を超える FIT ファイルは読みません。そのときは、窓に、活動の記録として読めなかった、というわけが出ます。',),
-            "en": ('A FIT file that holds more than 10,000 laps or 1,000 sessions is not read: the window then says that the file could not be read as the record of an activity.',),
+            "ja": (
+                "ラップが 10,000 を超えるか、セッションが 1,000 を超える FIT ファイルでは、ラップは見られません。"
+                "そのときは、窓に、ラップかセッションが見るページで読む数を超えている、というわけが出ます（2.4.0 から）。"
+                "2.3.0 までは、活動の記録として読めなかった、というわけでした。",
+            ),
+            "en": (
+                "The laps of a FIT file that holds more than 10,000 laps or 1,000 sessions are not shown: the window then says that the file "
+                "holds more laps or sessions than the view page reads (from 2.4.0; up to 2.3.0, it said that the file could not be read as the "
+                "record of an activity).",
+            ),
+        }
+        gone = {
+            "ja": "そのときは、窓に、活動の記録として読めなかった、というわけが出ます。",
+            "en": "the window then says that the file could not be read as the record of an activity.",
         }
         for language in GUIDES:
             raw = GUIDES[language].read_text(encoding="utf-8")
@@ -3919,8 +3936,12 @@ class GuiGuideTest(unittest.TestCase):
             for sentence in said[language]:
                 with self.subTest(language=language, said=sentence[:40]):
                     self.assertEqual(text.count(sentence), 1)
+            self.assertNotIn(gone[language], text)
         known = " ".join((ROOT / "docs/known_limitations.md").read_text(encoding="utf-8").split())
-        self.assertEqual(known.count('Nor are they shown from a FIT file that holds more than 10,000 laps or 1,000 sessions: the view page stops reading it there, and the window of the laps says that the file could not be read as the record of an activity.'), 1)
+        self.assertEqual(known.count('Nor are they shown from a FIT file that holds more than 10,000 laps or 1,000 sessions: the view page stops reading its laps and sessions there, and the window of the laps says so (from v2.4.0; up to v2.3.0, it said that the file could not be read as the record of an activity).'), 1)
+        for gone_words in ("FIT ファイルは読みません。", "1,000 sessions is not read:"):
+            self.assertNotIn(gone_words, re.sub(r"\n *", "", GUIDES["ja"].read_text(encoding="utf-8")) + " ".join(GUIDES["en"].read_text(encoding="utf-8").split()))
+        self.assertNotIn("stops reading it there", known)
 
     def test_the_privacy_sections_say_where_the_names_show_and_what_a_file_name_holds(self) -> None:
         # Stage X12p of v2.3.0 (the GRDN session's note after X7, and the

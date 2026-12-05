@@ -1737,13 +1737,15 @@ words of the reasons why laps are not shown, are stage X10.
   from stage X10, `avg_cadence`, and `avg_speed`; none read anew from the
   store), and `counts` the number of the laps and of those of an
   unknown kind; or `{status: "unavailable", reason, read, output}`, where
-  `reason` is one of thirteen (`LAP_REASONS` of `gui/server.py`):
+  `reason` is one of fourteen (`LAP_REASONS` of `gui/server.py`):
   `not_from_store`, `no_store`, `other_store`, `store_unreadable`, `no_link`,
   `key_shared` (a key that another activity has too, or none), `fit_missing`,
-  `fit_too_large`, `fit_changed`, `fit_not_activity`, `laps_differ`,
-  `read_stale`, and `busy`. `output` gives the facts of the reading, as the
-  other answers do. No place, SHA-256, key of an activity, or position is in
-  an answer.
+  `fit_too_large`, `fit_changed`, `fit_too_many` (from stage Y2 of v2.4.0: a
+  FIT file whose laps and sessions `fit/lap_kinds.py` stopped reading past
+  10,000 laps or 1,000 sessions, which gave `fit_not_activity` before),
+  `fit_not_activity`, `laps_differ`, `read_stale`, and `busy`. `output` gives
+  the facts of the reading, as the other answers do. No place, SHA-256, key of
+  an activity, or position is in an answer.
 - From stage X10, the list of a period gives with each row, besides `ref`,
   why the laps of that activity cannot be shown where the output alone tells
   it before a file is read (`laps_unavailable`): `key_shared` where the
@@ -1832,14 +1834,14 @@ requests up.
   (`unknown_kinds` where an activity has no work lap and some laps of no
   known kind, `no_laps`, and those of the laps of an activity that are of one
   activity: `key_shared`, `no_link`, `fit_missing`, `fit_too_large`,
-  `fit_changed`, `fit_not_activity`, `laps_differ`, and `store_unreadable`
-  where a FIT file cannot be read). An activity of two pairs counts for each
-  pair, with its distance, time, and heart rate. Or `{status: "unavailable",
-  reason, read, output}` for all: `not_from_store`, `no_store`, `other_store`,
-  `store_unreadable` (the `store.json`), `too_many` (more than 5,000
-  activities), `read_stale`, or `busy`. No place, SHA-256, or key of an
-  activity is in an answer, and an answer over 4 MiB gives
-  `VIEW_ANSWER_TOO_LARGE`.
+  `fit_changed`, `fit_too_many`, `fit_not_activity`, `laps_differ`, and
+  `store_unreadable` where a FIT file cannot be read). An activity of two
+  pairs counts for each pair, with its distance, time, and heart rate. Or
+  `{status: "unavailable", reason, read, output}` for all: `not_from_store`,
+  `no_store`, `other_store`, `store_unreadable` (the `store.json`),
+  `too_many` (more than 5,000 activities), `read_stale`, or `busy`. No place,
+  SHA-256, or key of an activity is in an answer, and an answer over 4 MiB
+  gives `VIEW_ANSWER_TOO_LARGE`.
 - The page: "Count the work laps…" in the bar of the shoes shows the tables,
   says what it reads, and reads on "Read", one request at a time, saying how
   many activities it read; "Stop" asks no more, and the answer of the request
