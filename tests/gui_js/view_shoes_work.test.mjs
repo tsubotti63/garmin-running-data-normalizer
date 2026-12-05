@@ -254,3 +254,23 @@ test("every reason has its words in both languages", () => {
     }
   }
 });
+
+test("an activity of a FIT file of too many laps or sessions is taken and told among the reasons", () => {
+  // Stage Y2 of v2.4.0 (Codex's read of its diff, 3): an answer whose counts,
+  // of a pair and of all, hold fit_too_many is taken, adds up, and its line
+  // says it in both languages, in the order of the reasons.
+  const pair = { ...sums(ACTIVITIES.slice(0, 2)), not_counted: { fit_too_many: 1 } };
+  const counts = { ...sums(ACTIVITIES.slice(0, 3)), two_pairs: 0, not_counted: { fit_too_many: 1 } };
+  const taken = view.workTaken(answer({ pairs: [pair, sums(ACTIVITIES.slice(2, 3))], counts }), 2);
+  assert.notEqual(taken, null);
+  assert.deepEqual(taken.pairs[0].not_counted, { fit_too_many: 1 });
+  assert.deepEqual(taken.counts.not_counted, { fit_too_many: 1 });
+  assert.deepEqual(view.workAdd(taken.counts, taken.counts).not_counted, { fit_too_many: 2 });
+  const lines = view.shoesWorkLines({ ...sums(ACTIVITIES), two_pairs: 0, not_counted: { fit_not_activity: 1, fit_too_many: 2, fit_changed: 1 } });
+  assert.deepEqual(lines.counted.reasons.map((reason) => words(reason)), ["FIT が変わった 1", "FIT のラップかセッションが多すぎる 2", "FIT を活動の記録として読めない 1"]);
+  assert.deepEqual(lines.counted.reasons.map((reason) => words(reason, "en")), [
+    "FIT file changed: 1",
+    "FIT file with too many laps or sessions: 2",
+    "FIT file not read as an activity: 1",
+  ]);
+});

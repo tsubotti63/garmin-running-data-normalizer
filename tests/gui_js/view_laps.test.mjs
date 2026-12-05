@@ -55,7 +55,9 @@ const answerOf = (laps) => ({
 
 test("the kinds and the reasons are those of the server", () => {
   assert.deepEqual(view.LAP_KINDS, ["warmup", "active", "interval", "recovery", "rest", "cooldown", "unknown"]);
-  assert.equal(view.LAP_REASONS.length, 13);
+  // Fourteen from stage Y2 of v2.4.0 (fit_too_many, before fit_not_activity).
+  assert.equal(view.LAP_REASONS.length, 14);
+  assert.deepEqual(view.LAP_REASONS.slice(8, 11), ["fit_changed", "fit_too_many", "fit_not_activity"]);
   assert.deepEqual(view.LAP_REASONS.slice(-2), ["read_stale", "busy"]);
   // The list tells two of them, in the order in which the server looks.
   assert.deepEqual(view.LIST_LAP_REASONS, ["key_shared", "not_from_store"]);

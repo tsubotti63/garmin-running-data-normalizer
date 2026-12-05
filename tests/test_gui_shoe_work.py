@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from garmin_running_data_normalizer.fit import lap_kinds
 from garmin_running_data_normalizer.gui import fit_reading, shoe_work
 from garmin_running_data_normalizer.gui import settings as gui_settings
 from garmin_running_data_normalizer.gui.fit_reading import (
@@ -139,6 +140,28 @@ class ManyLapsTest(unittest.TestCase):
         self.assertEqual(many.done, len(keys))
         self.assertEqual(list(many.runs), [read_laps(output, files, key, store) for key in keys])
         self.assertEqual([run.reason for run in many.runs][1:3], ["fit_missing", "fit_changed"])
+
+    def test_a_fit_file_with_too_many_laps_or_sessions_is_not_counted_by_its_reason(self) -> None:
+        # Stage Y2 of v2.4.0: past MAX_LAPS laps or MAX_SESSIONS sessions,
+        # fit.lap_kinds stops reading, and the activity is not counted by the
+        # reason fit_too_many, as read_laps gives it (fit_not_activity up to
+        # 2.3.0, Codex's review of 2.3.0, finding 1).
+        store, output = build(self.root, [(INTERVALS, (1,)), (EASY, (1,))])
+        files = entries(output)
+        keys = keys_of(output)
+        self.assertIn("fit_too_many", NOT_COUNTED)
+        self.assertEqual(NOT_COUNTED.index("fit_too_many") + 1, NOT_COUNTED.index("fit_not_activity"))
+        for name in ("MAX_LAPS", "MAX_SESSIONS"):
+            with self.subTest(limit=name), mock.patch.object(lap_kinds, name, 0):
+                many = read_many_laps(output, files, keys, store)
+                self.assertEqual(many.status, "laps")
+                self.assertEqual(list(many.runs), [read_laps(output, files, key, store) for key in keys])
+                self.assertEqual([run.reason for run in many.runs], ["fit_too_many", "fit_too_many"])
+                target = _empty()
+                for run in many.runs:
+                    _add(target, run)
+                self.assertEqual((target["counted"], target["not_counted"]), (0, {"fit_too_many": 2}))
+        self.assertEqual([run.status for run in read_many_laps(output, files, keys, store).runs], ["laps", "laps"])
 
     def test_a_key_shared_and_the_reasons_of_the_output_are_told(self) -> None:
         store, output = build(self.root, [(INTERVALS, (1,)), (EASY, (1,))])

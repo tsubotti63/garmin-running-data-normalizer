@@ -1516,9 +1516,11 @@ values are made):
 - Where the laps cannot be shown, the window says why, and what to do where
   something can be done. For an output normalized without the Snapshot Store,
   and for an activity that the output cannot tell apart from another,
-  **Laps…** is gray, and the reason is under the list. A FIT file that holds
-  more than 10,000 laps or 1,000 sessions is not read: the window then says
-  that the file could not be read as the record of an activity.
+  **Laps…** is gray, and the reason is under the list. The laps of a FIT file
+  that holds more than 10,000 laps or 1,000 sessions are not shown: the
+  window then says that the file holds more laps or sessions than the view
+  page reads (from 2.4.0; up to 2.3.0, it said that the file could not be
+  read as the record of an activity).
 - Close the window with **Close** or the Esc key. **Laps…** in another row of
   the list shows that activity in the window. Closing or changing the list
   closes the window too.

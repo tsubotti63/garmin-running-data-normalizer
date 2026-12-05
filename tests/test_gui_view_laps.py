@@ -34,6 +34,7 @@ from unittest.mock import patch
 from garmin_running_data_normalizer.gui import places
 from garmin_running_data_normalizer.gui import server as gui_server
 from garmin_running_data_normalizer.gui import settings as gui_settings
+from garmin_running_data_normalizer.gui import shoe_work
 from garmin_running_data_normalizer.gui import views as gui_views
 from garmin_running_data_normalizer.gui.fit_reading import LAP_FILES, LAPS, LINKS, REASONS, SESSIONS, read_laps
 from garmin_running_data_normalizer.gui.views import load_view, output_stamp
@@ -165,9 +166,10 @@ class LapsApiTest(GuiServerTestCase):
                 else:
                     self.assertEqual((answer["status"], answer["reason"]), ("unavailable", row["laps_unavailable"]))
 
-    def test_the_reasons_are_thirteen_in_their_order(self) -> None:
+    def test_the_reasons_are_fourteen_in_their_order(self) -> None:
         # Those of gui.fit_reading, then the two of the server, which the page
-        # tells apart by these names from stage X10 (the words of the page).
+        # tells apart by these names from stage X10 (the words of the page);
+        # fit_too_many from stage Y2 of v2.4.0.
         self.assertEqual(
             gui_server.LAP_REASONS,
             (
@@ -180,6 +182,7 @@ class LapsApiTest(GuiServerTestCase):
                 "fit_missing",
                 "fit_too_large",
                 "fit_changed",
+                "fit_too_many",
                 "fit_not_activity",
                 "laps_differ",
                 "read_stale",
@@ -187,6 +190,21 @@ class LapsApiTest(GuiServerTestCase):
             ),
         )
         self.assertEqual(gui_server.LAP_REASONS[: len(REASONS)], REASONS)
+
+    def test_the_page_lists_the_reasons_of_the_server(self) -> None:
+        # Stage Y2 of v2.4.0: the page takes the counts of the work laps only
+        # with the reasons it lists (WORK_NOT_COUNTED of view_flow.mjs), and
+        # tells the reasons of the laps by its LAP_REASONS, so both lists are
+        # those of the server, in their order (fit_too_many among them).
+        flow = (Path(gui_server.__file__).parent / "static" / "view_flow.mjs").read_text(encoding="utf-8")
+
+        def listed(name: str) -> tuple[str, ...]:
+            block = flow.split(f"export const {name} = [", 1)[1].split("];", 1)[0]
+            return tuple(line.strip().strip(",").strip('"') for line in block.splitlines() if line.strip())
+
+        self.assertEqual(listed("LAP_REASONS"), gui_server.LAP_REASONS)
+        self.assertEqual(listed("WORK_NOT_COUNTED"), shoe_work.NOT_COUNTED)
+        self.assertIn("fit_too_many", listed("WORK_NOT_COUNTED"))
 
     def test_the_laps_of_an_activity_with_the_kinds_of_its_fit_file(self) -> None:
         output, store, opened = self.remembered()
