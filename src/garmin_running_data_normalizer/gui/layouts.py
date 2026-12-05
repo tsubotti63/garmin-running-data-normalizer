@@ -46,7 +46,8 @@ BUILT_IN_IDS = tuple(layout_id for layout_id, _items in BUILT_IN_LAYOUTS)
 MAX_LAYOUTS = 20
 MAX_LAYOUT_NAME_LENGTH = 30
 USER_LAYOUT_ID = re.compile(r"u-[0-9a-f]{8}")
-# The languages of the page's catalogs (server.LANGUAGES).
+# The languages of the page's catalogs (settings.LANGUAGES, which the server
+# takes from stage Y3 of v2.4.0).
 CATALOG_LANGUAGES = ("en", "ja")
 LAYOUT_OPERATIONS = ("add", "rename", "overwrite", "move", "remove", "hide", "show", "reset")
 

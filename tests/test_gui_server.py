@@ -92,6 +92,7 @@ Response = tuple[int, http.client.HTTPMessage, bytes]
 SETTINGS_CHANGES = (
     "/api/settings/hints",
     "/api/settings/theme",
+    "/api/settings/language",
     "/api/settings/view",
     "/api/settings/layouts",
     "/api/settings/marks",
@@ -362,6 +363,7 @@ class GuiApiRequestTest(GuiServerTestCase):
                     "output_parent": None,
                     "hints": None,
                     "theme": None,
+                    "language": None,
                     "view_items": None,
                     "view_shelf": None,
                     "view_layouts": [],
@@ -710,12 +712,13 @@ class GuiPageScriptTest(unittest.TestCase):
         self.assertIn("window.name = VIEW_TAB;", source)
         # The addresses are those of flow.mjs, which the node tests check.
         # With the changes since the output before to show (stage X7 of v2.3.0).
-        self.assertIn("window.open(viewPageAddress(state.launchKey, state.theme, withOutput, withChanges), VIEW_TAB)?.focus();", app)
+        # And the language of the page (stage Y3 of v2.4.0).
+        self.assertIn("window.open(viewPageAddress(state.launchKey, state.theme, withOutput, withChanges, state.language), VIEW_TAB)?.focus();", app)
         self.assertIn('window.open("", NORMALIZE_TAB);', source)
         to_normalize = re.search(r"function toNormalize\(\) \{(.*?)\n\}", source, re.DOTALL)
         assert to_normalize is not None
         for line in (
-            "const address = normalizePageAddress(href, state.launchKey, state.theme);",
+            "const address = normalizePageAddress(href, state.launchKey, state.theme, state.language);",
             "if (address !== null) {\n    tab.location.href = address;\n  }",
             "tab.focus();",
         ):
@@ -724,6 +727,77 @@ class GuiPageScriptTest(unittest.TestCase):
         self.assertIn('ui.viewOutput.addEventListener("click", () => openViewPage(true));', app)
         self.assertIn('ui.openView.addEventListener("click", () => openViewPage(false));', app)
         self.assertIn('if (opening === "run" && state.runOutput !== null) {', source)
+
+    def test_the_pages_start_in_the_language_of_the_address(self) -> None:
+        # Stage Y3 of v2.4.0: the language that a launch remembers, or that
+        # the page that opens the other one gives, is in the fragment with
+        # the key, whose reading clears it: both pages read it first, start in
+        # it (startLanguage of i18n.mjs, which the node tests check), keep it
+        # for the tab, and the view page takes it when it is opened again.
+        view = (STATIC_ROOT / "view.mjs").read_text(encoding="utf-8")
+        app = (STATIC_ROOT / "app.mjs").read_text(encoding="utf-8")
+        for name, source in (("app.mjs", app), ("view.mjs", view)):
+            with self.subTest(page=name):
+                started = re.search(r"async function start\(\) \{(.*?)\n\}", source, re.DOTALL)
+                assert started is not None
+                body = started.group(1)
+                self.assertLess(body.index('const addressLanguage = addressValue("language");'), body.index("readLaunchKey()"))
+                self.assertLess(body.index("readLaunchKey()"), body.index("startLanguage("))
+                self.assertIn("readStorage(LANGUAGE_STORAGE)", body[body.index("startLanguage(") :])
+                self.assertIn("if (state.language === addressLanguage) {", body)
+                self.assertNotIn("chooseLanguage", source)
+        changed = re.search(r"async function addressChanged\(\) \{(.*?)\n\}", view, re.DOTALL)
+        assert changed is not None
+        self.assertLess(changed.group(1).index('addressValue("language")'), changed.group(1).index("readLaunchKey()"))
+        self.assertIn("takeLanguage(language);", changed.group(1))
+        # A choice of the person is remembered, as the colors are.
+        for source in (app, view):
+            self.assertIn("rememberLanguage({ language, stamp: follower.stamp() });", source)
+            self.assertIn('callApi("/api/settings/language", { language, generation })', source)
+        # Codex's read of the diff of Y3, 9: the language of the address is
+        # the one given to startLanguage, and the list of the bar changes it;
+        # and 2: a choice made before the page read the status waits for its
+        # generation, and is sent once the page took it.
+        self.assertIn("state.language = startLanguage(\n    LANGUAGES,\n    addressLanguage,\n    readStorage(LANGUAGE_STORAGE),\n", app)
+        self.assertIn("state.language = startLanguage(LANGUAGES, addressLanguage, readStorage(LANGUAGE_STORAGE), navigator.languages ?? [navigator.language]);", view)
+        for name, source in (("app.mjs", app), ("view.mjs", view)):
+            with self.subTest(page=name):
+                self.assertEqual(source.count('ui.language.addEventListener("change", () => changeLanguage(ui.language.value));'), 1)
+                self.assertIn(
+                    "    if (statusTaken) {\n      rememberLanguage({ language, stamp: follower.stamp() });\n    } else {\n      languageAsked = language;\n    }\n",
+                    source,
+                )
+                started = re.search(r"async function start\(\) \{(.*?)\n\}", source, re.DOTALL)
+                assert started is not None
+                body = started.group(1)
+                self.assertLess(body.index("follower.start("), body.index("statusTaken = true;"))
+                self.assertIn(
+                    "    statusTaken = true;\n    if (languageAsked !== null) {\n      rememberLanguage({ language: languageAsked, stamp: follower.stamp() });\n      languageAsked = null;\n    }\n",
+                    body,
+                )
+
+    def test_the_switch_of_the_language_has_a_globe_and_both_names(self) -> None:
+        # Stage Y3 of v2.4.0 (decision 20261118-1, the sample B): in the bar
+        # at the bottom of both pages, a globe that screen readers skip, then
+        # the name of the switch, which says both languages, so that the
+        # switch is found on a page of either language.
+        label = (
+            '<label for="language-select" class="language-label">'
+            '<svg class="globe" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
+            '<circle cx="8" cy="8" r="6.4"/><ellipse cx="8" cy="8" rx="2.7" ry="6.4"/>'
+            '<path d="M1.6 8h12.8M2.8 4.8h10.4M2.8 11.2h10.4"/></svg>'
+            '<span data-i18n="language.label"></span></label>\n  <select id="language-select"></select>'
+        )
+        for name in ("index.html", "view.html"):
+            with self.subTest(page=name):
+                page = (STATIC_ROOT / name).read_text(encoding="utf-8")
+                self.assertEqual(page.count(label), 1)
+                self.assertEqual(page.count('data-i18n="language.label"'), 1)
+        styles = (STATIC_ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn(".language-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}", styles)
+        self.assertIn(".language-label .globe {\n  width: 1.1em;\n  height: 1.1em;\n  flex: none;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.3;\n}", styles)
+        names = {language: json.loads((STATIC_ROOT / "i18n" / f"{language}.json").read_text(encoding="utf-8"))["language.label"] for language in ("en", "ja")}
+        self.assertEqual(names, {"en": "Language (言語)", "ja": "言語（Language）"})
 
     def test_the_view_page_keeps_the_app_running(self) -> None:
         # Stage G3b: the view page alone keeps the server from stopping when

@@ -143,6 +143,25 @@ class GuiCommandRunTest(unittest.TestCase):
         self.assertNotIn("?", address)
         self.assertEqual(command.launch_address(FakeServer.url, None), FakeServer.url)
 
+    def test_the_address_carries_the_language_that_the_settings_remember(self) -> None:
+        # Stage Y3 of v2.4.0, as the colors: after the key, in the fragment
+        # that the browser never sends, after the colors where both are
+        # remembered.
+        with patch.object(command, "launch_language", return_value="ja"):
+            code, lines, _err, opened = self.run_gui(None)
+        address = FakeServer.url + "&language=ja"
+        self.assertEqual((code, lines[1], opened), (0, address, [address]))
+        with patch.object(command, "launch_theme", return_value="dark"), patch.object(command, "launch_language", return_value="en"):
+            code, lines, _err, opened = self.run_gui(None)
+        address = FakeServer.url + "&theme=dark&language=en"
+        self.assertEqual((code, lines[1], opened), (0, address, [address]))
+        self.assertNotIn("?", address)
+        self.assertEqual(command.launch_address(FakeServer.url, None, None), FakeServer.url)
+        self.assertEqual(command.launch_address(FakeServer.url, None, "ja"), FakeServer.url + "&language=ja")
+        for language in ("fr", "EN", "", "ja&key=x"):
+            with self.subTest(language=language):
+                self.assertEqual(command.launch_address(FakeServer.url, "dark", language), FakeServer.url + "&theme=dark")
+
     def test_a_run_that_ctrl_c_stopped_is_reported_as_the_cli_reports_it(self) -> None:
         code, lines, err, _opened = self.run_gui({"state": "cancelled", "staging_folders": [".staging-synthetic"]})
         self.assertEqual((code, lines[-1]), (130, "GUI stopped."))

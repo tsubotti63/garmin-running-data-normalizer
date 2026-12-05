@@ -502,6 +502,9 @@ class GuiCatalogTest(unittest.TestCase):
         # page too (stage G3a), and forgetting says that it forgets them.
         self.assertIn("画面の色（ライトかダークを選んだとき）", catalogs["ja"]["faq.remember_a"])
         self.assertIn("the appearance when you choose Light or Dark", catalogs["en"]["faq.remember_a"])
+        # And the language of the pages, from stage Y3 of v2.4.0 (Codex's read of its diff, 7).
+        self.assertIn("画面の色（ライトかダークを選んだとき）と、画面の言語と、", catalogs["ja"]["faq.remember_a"])
+        self.assertIn("the appearance when you choose Light or Dark, the language of the pages, ", catalogs["en"]["faq.remember_a"])
         self.assertIn("画面の色", catalogs["ja"]["forget.text_also"])
         self.assertIn("appearance", catalogs["en"]["forget.text_also"])
         # And the items and the shelf of the view page (stage G3b).

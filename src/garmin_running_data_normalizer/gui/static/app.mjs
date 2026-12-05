@@ -4,8 +4,8 @@
 // catalogs. The page changes text with textContent only, never with HTML, so
 // that a path or a name from the computer is never read as markup.
 
-import { DEFAULT_LANGUAGE, chooseLanguage, countKey, translate } from "./i18n.mjs";
-import { ApiError, callWithKey, readLaunchKey, readStorage, writeStorage } from "./launch.mjs";
+import { DEFAULT_LANGUAGE, countKey, startLanguage, translate } from "./i18n.mjs";
+import { ApiError, addressValue, callWithKey, readLaunchKey, readStorage, writeStorage } from "./launch.mjs";
 import {
   ACTIVE_STATES,
   BOXES,
@@ -2832,7 +2832,7 @@ function speakInfo(name) {
 // again, which gives it the key, the colors, and, from the fourth box, the
 // output of this run to show; otherwise a new tab opens.
 function openViewPage(withOutput, withChanges = false) {
-  window.open(viewPageAddress(state.launchKey, state.theme, withOutput, withChanges), VIEW_TAB)?.focus();
+  window.open(viewPageAddress(state.launchKey, state.theme, withOutput, withChanges, state.language), VIEW_TAB)?.focus();
 }
 
 // The view page quit the app: this page says that it stopped, as after its
@@ -2999,13 +2999,42 @@ async function forgetSettings() {
   }
 }
 
+// A choice of the language made before the page read the status (Codex's
+// read of the diff of Y3, 2): the generation of the settings is not known
+// yet, so that it is sent once the page took the status; where the status
+// cannot be read, the choice is not remembered, as nothing is.
+let statusTaken = false;
+let languageAsked = null;
+
 function changeLanguage(language) {
   if (LANGUAGES.includes(language)) {
     state.language = language;
     writeStorage(LANGUAGE_STORAGE, language);
+    state.forget.key = null;
     render();
+    // The next launch opens in it (stage Y3 of v2.4.0), as in the colors.
+    if (statusTaken) {
+      rememberLanguage({ language, stamp: follower.stamp() });
+    } else {
+      languageAsked = language;
+    }
   }
 }
+
+// The language, with the stamp of the person's choice; a choice of before is
+// not sent.
+const rememberLanguage = sendLatest(async ({ language, stamp }) => {
+  const generation = await follower.current(stamp);
+  if (generation === null) {
+    return;
+  }
+  try {
+    settingsChanged(await callApi("/api/settings/language", { language, generation }), generation);
+  } catch (error) {
+    connectionFailure(error);
+  }
+  render();
+});
 
 // A change in a field clears a refused request, a stop or a cancellation
 // that the page showed, and the check that no longer matches; a change in
@@ -3237,17 +3266,27 @@ function connect() {
 }
 
 async function start() {
+  // The language in the address (stage Y3 of v2.4.0), which the launch puts
+  // there when the settings remember one, read before the key, whose reading
+  // clears the address.
+  const addressLanguage = addressValue("language");
   state.launchKey = readLaunchKey();
   window.name = NORMALIZE_TAB;
   const catalogs = await Promise.all(LANGUAGES.map(loadCatalog));
   state.catalogs = Object.fromEntries(
     LANGUAGES.map((language, index) => [language, catalogs[index]]),
   );
-  state.language = chooseLanguage(
+  state.language = startLanguage(
     LANGUAGES,
+    addressLanguage,
     readStorage(LANGUAGE_STORAGE),
     navigator.languages ?? [navigator.language],
   );
+  if (state.language === addressLanguage) {
+    // A reload has no address: this tab keeps the language, as theme.js
+    // keeps the colors.
+    writeStorage(LANGUAGE_STORAGE, state.language);
+  }
   connect();
   render();
   try {
@@ -3271,6 +3310,11 @@ async function start() {
     state.remembered = { store: settings.store, outputParent: settings.outputParent };
     state.settingsPresent = settings.present;
     follower.start(status.settings?.generation);
+    statusTaken = true;
+    if (languageAsked !== null) {
+      rememberLanguage({ language: languageAsked, stamp: follower.stamp() });
+      languageAsked = null;
+    }
     state.settingsNotice = settings.notice === null ? null : { code: settings.notice, writing: false };
     state.hintsOn = hintsShown(settings);
     // The colors that the settings remember win over this tab's (stage G3a).

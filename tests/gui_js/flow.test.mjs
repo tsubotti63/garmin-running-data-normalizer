@@ -2143,6 +2143,19 @@ test("the two pages give each other the key and the colors in the fragment (stag
   }
 });
 
+test("the two pages give each other their language too (stage Y3 of v2.4.0)", () => {
+  assert.equal(flow.viewPageAddress("k", "dark", true, false, "ja"), "/view#key=k&theme=dark&language=ja&output=run");
+  assert.equal(flow.viewPageAddress("k", "auto", false, true, "en"), "/view#key=k&language=en&show=changes");
+  assert.equal(flow.viewPageAddress("k", "auto", false, false, null), "/view#key=k");
+  assert.equal(flow.viewPageAddress("k", "auto", false, false, ""), "/view#key=k");
+  const address = flow.viewPageAddress("a&language=x", "light", false, false, "ja");
+  const hash = address.slice(address.indexOf("#"));
+  assert.deepEqual(["key", "theme", "language"].map((name) => flow.fragmentValue(hash, name)), ["a&language=x", "light", "ja"]);
+  assert.equal(flow.normalizePageAddress("about:blank", "k", "light", "ja"), "/#key=k&theme=light&language=ja");
+  assert.equal(flow.normalizePageAddress("about:blank", "k", "auto", "en"), "/#key=k&language=en");
+  assert.equal(flow.normalizePageAddress("http://127.0.0.1:5000/", "k", "dark", "ja"), null);
+});
+
 test("another tab tells only that the app was quit (stage G3b)", () => {
   assert.equal(flow.QUIT_CHANNEL, "quit");
   assert.notEqual(flow.QUIT_CHANNEL, "theme");

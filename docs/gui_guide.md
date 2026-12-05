@@ -640,11 +640,15 @@ With `--no-browser`, it only prints the address, for you to open.
   shown in the terminal.
 - Keep the terminal open while you use the GUI, and use the GUI in one tab of
   the browser.
-- The page follows your browser's language. You can switch between English
-  and Japanese under **Language** in the bar at the bottom of the page; the
-  choice is kept for that browser tab.
-- The bar at the bottom of the page, with **Language** and **Quit**, stays at
-  the bottom of the window while you scroll the page.
+- At the first launch, the page follows your browser's language. You can
+  switch between English and Japanese under **Language (言語)** in the bar at
+  the bottom of the page; from 2.4.0 its name shows both languages, after a
+  globe, so that it is found on a page of either language (up to 2.3.0,
+  **Language**). From 2.4.0 the GUI remembers your choice, and later launches
+  open both pages in it; up to 2.3.0, the choice was kept for that browser
+  tab only.
+- The bar at the bottom of the page, with **Language (言語)** and **Quit**,
+  stays at the bottom of the window while you scroll the page.
 - In the bar at the bottom, **Appearance** chooses the colors of the page
   ([Appearance](#appearance)), and **Open the view page** opens the view page
   ([The view page (from 2.1.0)](#the-view-page-from-210)).
@@ -2447,18 +2451,18 @@ The GUI remembers only these:
   remembered when a run makes its output, so that a place opened by mistake
   does not come back.
 - Whether **Show tips** is on, the appearance (when **Light** or **Dark** is
-  chosen), and the items and the item shelf of the view page; from 2.2.0, also
-  its period, grouping, activity types counted, layouts (those saved, and the
-  one used last), how years are compared (the way, the month, by year or race
-  day, and the weeks of a span), whether marks show, the two items plotted and
-  the item of a distribution, and the conditions (the words of the name, the
-  distance, and the duration).
+  chosen), the language (from 2.4.0), and the items and the item shelf of the
+  view page; from 2.2.0, also its period, grouping, activity types counted,
+  layouts (those saved, and the one used last), how years are compared (the
+  way, the month, by year or race day, and the weeks of a span), whether marks
+  show, the two items plotted and the item of a distribution, and the
+  conditions (the words of the name, the distance, and the duration).
 - The timezone of the last run that made its output (from 2.2.0). At later
   launches, box 3 is set with it (**(as last time)**).
 - The marks of the view page (from 2.2.0), in a file of their own.
 
-The place of an Export, **Name of the new folder** in box 3, the language,
-and the way to normalize are not remembered.
+The place of an Export, **Name of the new folder** in box 3, and the way to
+normalize are not remembered (nor was the language, up to 2.3.0).
 
 The file is `gui-settings.json` in the folder of the settings of this app,
 `garmin-running-data-normalizer`; from 2.2.0, the marks of the view page are
@@ -2482,13 +2486,15 @@ if it is not there, when you normalize.
 then removes the file of the settings, never while a run is active; from
 2.2.0, it also removes the file of the marks of the view page,
 `gui-marks.json` in the same folder (the marks cannot be brought back). It
-also forgets the appearance, the items and the item shelf of the view page,
-your layouts, the period, the grouping, the activity types counted, how years
-are compared (the way, the month, by year or race day, and the weeks of a
-span), whether marks show, the two items plotted and the item of a
-distribution, and the timezone of the last run that made its output. It also
-forgets the conditions of the view page (the words of the name, the distance,
-and the duration). It can be pressed only while there are remembered settings.
+also forgets the appearance, the language, the items and the item shelf of
+the view page, your layouts, the period, the grouping, the activity types
+counted, how years are compared (the way, the month, by year or race day, and
+the weeks of a span), whether marks show, the two items plotted and the item
+of a distribution, and the timezone of the last run that made its output. It
+also forgets the conditions of the view page (the words of the name, the
+distance, and the duration). From 2.4.0 it forgets the language too: the
+pages that are open keep theirs, and the next launch follows the browser. It
+can be pressed only while there are remembered settings.
 From 2.2.1, it also removes the half-written files that a write leaves when
 this app stops in the middle of it (they hold a copy of the settings or the
 marks), and it can be pressed while only such a file is there: one whose
