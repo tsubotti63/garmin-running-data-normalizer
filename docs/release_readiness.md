@@ -1,5 +1,112 @@
 # Release Readiness
 
+## v2.4.0rc1 release candidate
+
+Version `2.4.0rc1`, the first release candidate of v2.4.0, is published on
+TestPyPI only, for the checks on macOS before v2.4.0. It is v2.3.0 with the
+stages Y1 to Y3 and Y4a (#250 to #253): the sleep need in the sleep rows of
+the outputs and on the view page, where the sleep records of the Export hold
+it; a reason of its own in the window of the laps for a FIT file of too many
+laps or sessions; and the switch of the language of the pages, shown with a
+globe and both names, with the language that the GUI remembers. Production
+PyPI and the latest GitHub Release stay v2.3.0, and no GitHub Release was made
+for the release candidate.
+
+From v2.3.0, the package changes in 23 files under `src`: the version, the
+reading of the sleep need of the Sleep records with the count of their private
+fields, the build from the Snapshot Store and its rules of merging, the run
+and the descriptions of its outputs, the reasons of the window of the laps and
+of the work laps of the shoes, the settings, the server, the launch, and the
+layouts of the GUI, the pages and the words of both catalogs, and the items of
+the view page. For the same input, timezone, and options, the processing of a
+run, the outputs, and the Snapshot Store are those of v2.3.0, but for the
+sleep need: the fields that the sleep rows gain, the catalog of the schema
+that lists them, and the audit of the sleep files, which no longer counts it
+as unread; an output made from a Snapshot Store also records v2.18 of the
+rules of merging, in place of v2.17, and the series command adds the rows of
+the sleep need. Only the version that an output records, the sleep need, and
+what is computed from them, differ:
+
+```text
+$ git diff --stat v2.3.0 v2.4.0rc1 -- src
+ src/garmin_running_data_normalizer/__init__.py     |   2 +-
+ src/garmin_running_data_normalizer/gui/command.py  |  15 ++-
+ .../gui/fit_reading.py                             |   8 ++
+ src/garmin_running_data_normalizer/gui/layouts.py  |   3 +-
+ src/garmin_running_data_normalizer/gui/server.py   |  20 +++-
+ src/garmin_running_data_normalizer/gui/settings.py |  61 ++++++++--
+ .../gui/shoe_work.py                               |   1 +
+ .../gui/static/app.mjs                             |  52 ++++++++-
+ .../gui/static/flow.mjs                            |  19 +--
+ .../gui/static/i18n.mjs                            |  12 ++
+ .../gui/static/i18n/en.json                        |   9 +-
+ .../gui/static/i18n/ja.json                        |   9 +-
+ .../gui/static/index.html                          |   2 +-
+ .../gui/static/styles.css                          |  18 +++
+ .../gui/static/view.html                           |   2 +-
+ .../gui/static/view.mjs                            |  67 ++++++++++-
+ .../gui/static/view_flow.mjs                       |   6 +
+ .../normalizers/sleep.py                           | 130 ++++++++++++++++++++-
+ .../output_experience.py                           |   7 +-
+ src/garmin_running_data_normalizer/run_all.py      |  10 ++
+ .../snapshot/merge.py                              |  33 +++++-
+ .../snapshot/policies.py                           |   7 +-
+ src/garmin_running_data_normalizer/view/items.py   |   3 +
+ 23 files changed, 444 insertions(+), 52 deletions(-)
+```
+
+The Windows CI ran every Windows step with v2.4.0rc1 and Python 3.11, and the
+Windows tests and the isolated wheel installation with Python 3.15. The CI ran
+the whole test suite with Python 3.15 on Linux and macOS as well. After this
+publication, a macOS machine checks v2.4.0rc1; no Windows machine checks it by
+hand, as the Human maintainer decided on 2026-12-06. The GUI guides at the
+`v2.4.0rc1` tag, which the links of the GUI's help panel open, give the lines
+that install v2.3.0 from Production PyPI and say "from 2.4.0" where they
+describe what 2.4.0 changes; the README says how to try the release candidate
+from TestPyPI.
+
+The release source is `af69785d04d64f12328f02861966edfd84f55d9c` (#253). The
+annotated `v2.4.0rc1` tag (tag object
+`43c787c26313445c7161e8a546dd40cef7a472d7`) points to it, so that the links of
+the GUI's help panel open the documents of that tag. TestPyPI publication
+through Trusted Publishing/OIDC on 2026-12-06 JST and the publish workflow's
+exact-version TestPyPI install verification are complete.
+
+The release source passed main CI run `47598137311` (`test` and
+`test-python-3-15` on Ubuntu, `macos-python-3-15`, and `windows-runtime` and
+`windows-python-3-15`) and CodeQL run `47598136959`. A build-only publish
+workflow run (`47598259949`) on the release source passed with every upload
+job skipped. Publish workflow run `47600027595` then built and validated the
+exact source, with the same steps passing (the repository checks, the page
+tests, and the checks of the files of the wheel and of the source distribution
+after an isolated installation), and published to TestPyPI; the PyPI jobs were
+skipped. Both runs used the `ubuntu-26.04` runner image (20261129.15.1),
+Python 3.11.18, and Node.js 24.22.3: 1,928 tests passed and 19 were skipped,
+as on Ubuntu in the CI, and 356 page tests passed. The Sigstore transparency
+log (Rekor) was read before the run and answered. The publication and the tag
+ran under one Human approval given after their values were shown. The
+`testpypi` Environment deployment was Human-authorized, and the approval was
+submitted once through the GitHub API on the Human's instruction and accepted;
+what waited and the approvals of the run were read again after it.
+`TESTPYPI_PUBLISH_APPROVED` was set to `true` for the publish run and returned
+to `false` once its approval gate had passed, before the deployment was
+approved.
+
+The SHA-256 checksums recorded by that run match TestPyPI: wheel
+`bb8623855a3036ba862121492fc1ef655c9e22bd345418e5d1482bec236f583a` and source
+distribution
+`4b04740f78b23acd9711d19b48eceb4de50973462867040c6ca9d3a7c4dad7fa`. Each file
+carries a PEP 740 publish attestation from `publish-pypi.yml` of
+`tsubotti63/garmin-running-data-normalizer` in the `testpypi` Environment,
+through GitHub Trusted Publishing. On TestPyPI, the wheel is 1,147,203 bytes,
+the size of the wheel built from the release source on macOS before the
+publication, and the source distribution is 1,825,513 bytes, 1,198 bytes
+smaller than that build (1,826,711 bytes), as the distributions are built
+again in each run and are not byte-reproducible. The build-only run produced
+different checksums for the same reason; only the publish run's artifacts were
+published. The documents at the `v2.4.0rc1` tag describe the installation of
+the release candidate from TestPyPI in the words used before the publication.
+
 ## v2.3.0 stable release
 
 Version `2.3.0` is published as the release that adds to the view page of the
@@ -1439,6 +1546,8 @@ apply only to a future stable promotion and do not reopen v1.3 scope.
   skipped
 - Production PyPI `1.7.1`: Published and exact-version install verified by the
   publish workflow
+- TestPyPI `2.4.0rc1`: Published and exact-version install verified by the
+  publish workflow
 - TestPyPI `2.3.0rc3`: Published and exact-version install verified by the
   publish workflow
 - TestPyPI `2.3.0rc2`: Published and exact-version install verified by the
@@ -1465,24 +1574,24 @@ apply only to a future stable promotion and do not reopen v1.3 scope.
   publish workflow
 - TestPyPI `2.0.0rc1`: Published and exact-version install verified by the
   publish workflow
-- Release candidate tags: `v2.3.0rc3`, `v2.3.0rc2`, `v2.3.0rc1`, `v2.2.1rc1`,
-  `v2.2.0rc2`, `v2.2.0rc1`, `v2.1.0rc1`, `v2.0.1rc1`, `v2.0.0rc5`,
-  `v2.0.0rc4`, `v2.0.0rc3`, `v2.0.0rc2`, and `v2.0.0rc1`, without a GitHub
-  Release
+- Release candidate tags: `v2.4.0rc1`, `v2.3.0rc3`, `v2.3.0rc2`, `v2.3.0rc1`,
+  `v2.2.1rc1`, `v2.2.0rc2`, `v2.2.0rc1`, `v2.1.0rc1`, `v2.0.1rc1`,
+  `v2.0.0rc5`, `v2.0.0rc4`, `v2.0.0rc3`, `v2.0.0rc2`, and `v2.0.0rc1`,
+  without a GitHub Release
 - Trusted Publishing: Configured for protected `testpypi` and `pypi`
   Environments; target approval variables are disabled after use
 
 The repository is public and under ongoing maintenance. Existing release tags
 and GitHub Releases remain immutable. v2.3.0 is the current stable release;
-v2.3.0rc3, v2.3.0rc2, v2.3.0rc1, v2.2.1rc1, v2.2.0rc2, v2.2.0rc1, v2.1.0rc1,
-v2.0.1rc1, v2.0.0rc5, v2.0.0rc4, v2.0.0rc3, v2.0.0rc2, and v2.0.0rc1 are
-release candidates on TestPyPI only; v2.2.1, v2.2.0, v2.1.0, v2.0.1, v2.0.0,
-v1.7.1, v1.7.0, v1.6.0, v1.5.0, v1.4.1, v1.4.0, and v1.3.3 are historical
-releases.
-The v2.3.0rc3, v2.3.0rc2, v2.3.0rc1, v2.2.1rc1, v2.2.0rc2, v2.2.0rc1,
+v2.4.0rc1, v2.3.0rc3, v2.3.0rc2, v2.3.0rc1, v2.2.1rc1, v2.2.0rc2, v2.2.0rc1,
 v2.1.0rc1, v2.0.1rc1, v2.0.0rc5, v2.0.0rc4, v2.0.0rc3, v2.0.0rc2, and
-v2.0.0rc1 tag and TestPyPI publication evidence was recorded only after the
-corresponding external state was observed.
+v2.0.0rc1 are release candidates on TestPyPI only; v2.2.1, v2.2.0, v2.1.0,
+v2.0.1, v2.0.0, v1.7.1, v1.7.0, v1.6.0, v1.5.0, v1.4.1, v1.4.0, and v1.3.3 are
+historical releases.
+The v2.4.0rc1, v2.3.0rc3, v2.3.0rc2, v2.3.0rc1, v2.2.1rc1, v2.2.0rc2,
+v2.2.0rc1, v2.1.0rc1, v2.0.1rc1, v2.0.0rc5, v2.0.0rc4, v2.0.0rc3, v2.0.0rc2,
+and v2.0.0rc1 tag and TestPyPI publication evidence was recorded only after
+the corresponding external state was observed.
 The v2.3.0, v2.2.1, v2.2.0, v2.1.0, v2.0.1, v2.0.0, v1.7.1, v1.7.0, v1.6.0,
 v1.5.0, v1.4.1, v1.4.0, and v1.3.3 tag, GitHub Release, and Production PyPI
 publication evidence was recorded only after the corresponding external state
