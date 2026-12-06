@@ -220,6 +220,17 @@ def test_a_release_candidate_says_how_to_try_it_beside_the_stable_release() -> N
     )
     readme = flowing("README.md")
     japanese = flowing("README.ja.md")
+    # A candidate of 2.4.0 adds the sleep need of the Export to the sleep rows
+    # of the outputs, so that its outputs are those of the stable release but
+    # for the sleep need, and it says so (stage Y4a of v2.4.0, from a
+    # comparison of the outputs of v2.3.0 and of the candidate).
+    of_2_4_0 = rc.startswith("2.4.0rc")
+    same = "for the same input, timezone, and options, the normalization, its outputs, and the Snapshot Store are those of "
+    same_readme = f"{same}v{stable}, but for the sleep need" if of_2_4_0 else f"{same}v{stable}."
+    same_ja = "同じ入力・タイムゾーン・オプションなら、正規化・出力・保管場所は"
+    same_japanese = (
+        f"{same_ja}、睡眠の行に足す睡眠の必要量のほかは v{stable} と同じです。" if of_2_4_0 else f"{same_ja} v{stable} と同じです。"
+    )
     # The Japanese entry, which stays short, gives the lines by a link to
     # Install of the README.
     assert mac in readme and windows in readme
@@ -227,7 +238,7 @@ def test_a_release_candidate_says_how_to_try_it_beside_the_stable_release() -> N
         lines = (ROOT / name).read_text(encoding="utf-8").splitlines()
         assert not [line for line in lines if "garmin-normalizer-rc" in line and "--create-shortcut" in line], name
     for sentence in (
-        f"for the same input, timezone, and options, the normalization, its outputs, and the Snapshot Store are those of v{stable}.",
+        same_readme,
         "make no icon from this environment: those lines work on `garmin-normalizer`,",
         "Both versions use one settings file, `gui-settings.json` in the folder `garmin-running-data-normalizer`",
         "The lines give Production PyPI too, so that pip finds the dependencies that TestPyPI may not provide, "
@@ -249,7 +260,7 @@ def test_a_release_candidate_says_how_to_try_it_beside_the_stable_release() -> N
     ) if first_of_format_2 else ():
         assert sentence in readme, sentence
     for sentence in (
-        f"同じ入力・タイムゾーン・オプションなら、正規化・出力・保管場所は v{stable} と同じです。",
+        same_japanese,
         "この環境からアイコンも作らないで",
         "その 1 行 （Mac と Windows PowerShell）は、英語の README の [Install](README.md#install) にあります。",
         "2 つのバージョンは、設定のファイルを 1 つ使います",
@@ -312,6 +323,30 @@ def test_a_release_candidate_says_how_to_try_it_beside_the_stable_release() -> N
         "write leaves when the app stops in the middle of it (on Windows, once they are ten minutes old).",
     ) if first_with_fit else ():
         assert sentence in readme, sentence
+    # A candidate of 2.4.0 remembers the language, which v2.3.0 leaves out of
+    # the settings and drops when it saves them, and which Forget of either
+    # version removes with the file; a new output made from a Snapshot Store
+    # has the sleep need where the Exports of the Snapshots have it; and the
+    # comparison with the output before needs two outputs of the candidate
+    # (stage Y4a of v2.4.0).
+    for sentence in (
+        f"v{stable} leaves out the language that v{rc} remembered, and drops it when it saves the settings.",
+        f"**Forget the remembered settings…** of either version removes both files, with the language that v{rc} "
+        "remembered, and the half-written files that a write leaves when the app stops in the middle of it (on "
+        "Windows, once they are ten minutes old).",
+        "it has the sleep need where the Exports of the Snapshots have it",
+        # The sleep need only where the Export holds it (the rule of Y1), and
+        # the rules of merging that an output made from a Snapshot Store
+        # records, raised by Y1 (the checker's review of the diff of Y4a).
+        "the sleep need, where the sleep records of the Export hold it,",
+        "an output made from a Snapshot Store also records v2.18 of the rules of merging, in place of v2.17.",
+        f"**Compare with the output before** compares two outputs of v{rc}, from the second one that it makes.",
+    ) if of_2_4_0 else ():
+        assert sentence in readme, sentence
+    for sentence in (
+        f"v{stable} は、v{rc} が覚えた言語を使わず、設定を保存すると消します。",
+    ) if of_2_4_0 else ():
+        assert sentence in japanese, sentence
 
 
 def test_the_readme_says_whether_the_candidate_is_published_as_the_contract_does() -> None:

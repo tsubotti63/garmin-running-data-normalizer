@@ -136,7 +136,7 @@ class EarlierOutputTest(StopLines, unittest.TestCase):
             ("2.1.0", RUN_ALL_VERSION, "2.1.0"),
             ("2.2.0", RUN_ALL_VERSION, "2.2.0"),
             ("2.2.1", RUN_ALL_VERSION, "2.2.1"),
-            ("2.3.1", RUN_ALL_VERSION, "2.3.1"),
+            ("2.4.1", RUN_ALL_VERSION, "2.4.1"),
             # A pre-release, named as a release is (stage D2): the last
             # release candidate before this release (stage E2b, v2.3.0 X12e).
             ("2.3.0rc3", RUN_ALL_VERSION, "2.3.0rc3"),

@@ -3,6 +3,7 @@
 ## Status and authority
 
 - Current stable contract: v2.3.0
+- Implementation candidate: v2.4.0rc1 (not published)
 - Compatibility family: stable 2.x
 
 This document describes the current stable contract, v2.3.0, which keeps the

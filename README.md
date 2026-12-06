@@ -104,6 +104,23 @@ normalization, its outputs, and the Snapshot Store are those of v2.2.1;
 v2.3.0 does not open an output that v2.2.1 made. See
 [What v2.3.0 adds](#what-v230-adds).
 
+Implementation candidate: **v2.4.0rc1** (the first release candidate of
+v2.4.0, for TestPyPI; Production PyPI and the latest GitHub Release stay
+v2.3.0). It is a test version, for checking v2.4.0 before its release: for
+normal use, install the stable release v2.3.0. It adds to the sleep rows of
+the outputs and to the view page the sleep need, where the sleep records of
+the Export hold it, says why it does not show the laps of a FIT file that
+holds too many laps or sessions, and shows the switch of the language with a
+globe and both names, remembering the language that you choose; for the same
+input, timezone, and options, the normalization, its outputs, and the
+Snapshot Store are those of v2.3.0, but for the sleep need: the fields that
+the sleep rows gain, the catalog of the schema that lists them, and the audit
+of the sleep files, which no longer counts it as unread. Only the version
+that an output records, the sleep need, and what is computed from them,
+differ; an output made from a Snapshot Store also records v2.18 of the rules
+of merging, in place of v2.17. v2.4.0rc1 does not open an output of v2.3.0.
+**Install** below says how to try it once it is published.
+
 v2.2.1 fixes small things of the GUI: the view page opens the output again
 when it finds that the output changed, the questions before quitting and
 before forgetting the remembered settings show right above their buttons, the
@@ -281,6 +298,51 @@ in the GUI Guide. Its
 [What you need](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/gui_guide.md#what-you-need)
 gives one line for macOS and one for Windows PowerShell that make a virtual
 environment, install this app in it, and make the icon.
+
+The release candidate v2.4.0rc1 is a test version, for checking v2.4.0 before
+its release; for normal use, install the stable release as above. Once it is
+published on TestPyPI, install it in a virtual environment of its own, and
+start the GUI with the Python of that environment, without an icon. The
+lines give Production PyPI too, so that pip finds the dependencies that
+TestPyPI may not provide, such as `tzdata` on Windows; pip looks for each
+package on both. On macOS:
+
+```bash
+python3 -m venv ~/garmin-normalizer-rc && ~/garmin-normalizer-rc/bin/python -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ garmin-running-data-normalizer==2.4.0rc1 && ~/garmin-normalizer-rc/bin/python -m garmin_running_data_normalizer gui
+```
+
+In Windows PowerShell:
+
+```powershell
+py -m venv "$HOME\garmin-normalizer-rc"; if ($?) { & "$HOME\garmin-normalizer-rc\Scripts\python.exe" -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ garmin-running-data-normalizer==2.4.0rc1; if ($?) { & "$HOME\garmin-normalizer-rc\Scripts\python.exe" -m garmin_running_data_normalizer gui } }
+```
+
+When you try it:
+
+- Do not use the lines of the GUI Guide that update or remove this app, and
+  make no icon from this environment: those lines work on `garmin-normalizer`,
+  and an icon made here would start the candidate instead of v2.3.0.
+- Both versions use one settings file, `gui-settings.json` in the folder
+  `garmin-running-data-normalizer` (in `Library/Application Support` of your
+  home folder on a Mac, in `LOCALAPPDATA` on Windows), and the marks of the
+  view page in `gui-marks.json` there, in the same form: each version reads
+  what the other saves. v2.3.0 leaves out the language that v2.4.0rc1
+  remembered, and drops it when it saves the settings.
+- v2.4.0rc1 does not open an output that v2.3.0 made, as no version opens the
+  output of another: normalize again into a new folder (with a Snapshot
+  Store, make a new output from the Snapshots it holds, without importing
+  them again; it has the sleep need where the Exports of the Snapshots have
+  it). **Compare with the output before** compares two outputs of v2.4.0rc1,
+  from the second one that it makes.
+- **Forget the remembered settings…** of either version removes both files,
+  with the language that v2.4.0rc1 remembered, and the half-written files that
+  a write leaves when the app stops in the middle of it (on Windows, once they
+  are ten minutes old). Neither removes the Snapshot Store or the outputs.
+- To keep the settings of v2.3.0 as they are, copy the file before you try
+  it, and put it back with both GUIs stopped; do not open the two GUIs at the
+  same time. Copy `gui-marks.json` too to keep the marks. See
+  [Later launches](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/gui_guide.md#later-launches) and
+  [Update to a new version](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/gui_guide.md#update-to-a-new-version) in the GUI Guide.
 
 Maintainers can reproduce the packaging gate without uploading anything:
 
