@@ -1,43 +1,43 @@
 {
   "dataset_count": 17,
-  "doctor_json_sha256": "21c0d1a1e40e99e5634001ebe08ea5945ccb53b83125ffa10e8d9461ca028af5",
+  "doctor_json_sha256": "9920856cb5c08925e8af2b23078a540c9b35f427b40077c91110bb9f79d71539",
   "field_count": 255,
   "fixture": "examples/synthetic/garmin_export",
   "format": "garmin-running-data-normalizer-v1-4-diagnostics-expected-vector-v1",
   "generated_path_count": 50,
   "product_exit_code": 0,
-  "product_version": "2.3.0",
+  "product_version": "2.4.0rc1",
   "relationship_count": 6,
-  "run_quality_sha256": "2e7ac4f7a216b062dff85cd5ed3a9502277c2189da9e063ace382bf0c475fb6d",
+  "run_quality_sha256": "21d3063e19b25a045a809df5daeddd92959f035127e448bf5d102bd9fb91abd9",
   "run_status": "PASS_WITH_WARNINGS",
-  "source_completeness_sha256": "91c00e0f0b5b9cb36066899b072db4be0a81706e1c434204ce044259738a681a",
+  "source_completeness_sha256": "6252ce311a6e1a68102bb7148c4962b3d8ea462f0110a865c109bfedfd500428",
   "support_bundle": {
-    "archive_sha256": "ab9b74b92fc3608d9269a9cd02f900caf261832ed024b3c95d82801a351edfc9",
-    "content_sha256": "1e66cd20b0be8644a10227d8fb54274df4619ca07c0cea1c05a0a8c2d388d3de",
+    "archive_sha256": "557194b7553193b8ba16831109232a3f3773ef5673ea9fbc6db904b41e8bbe35",
+    "content_sha256": "5d1d83cf67ca8e5bf843e53f6f96d0f3e4187040658353ab265357d211e2cf1e",
     "members": {
       "README.md": {
         "bytes": 484,
         "sha256": "ca0fd533c2e626bb36714e0098919d17680b37e827963aafb276b435c13e91d6"
       },
       "doctor.json": {
-        "bytes": 710,
-        "sha256": "415621783748caf97dfd5137140bda9ee111d3b27262a83a71a7286da6b60872"
+        "bytes": 713,
+        "sha256": "46e017197aff28d9de4deba208e8d1baa7979202b0a18bff9786d075465af83b"
       },
       "manifest.json": {
-        "bytes": 1134,
-        "sha256": "b182b014451da080215864d8bf7b7427961a29f1e873c63c948e1d5bc91dae3a"
+        "bytes": 1137,
+        "sha256": "2892fc2495d7189cd034caf359f5b2f6b0ae7c33565808abcffc688e87afefaf"
       },
       "privacy_scan.json": {
         "bytes": 298,
         "sha256": "2731b70e0dfb9710644e5960859d564df3b70f6fbfd7d74ba80be6c291002a81"
       },
       "run_quality.json": {
-        "bytes": 10475,
-        "sha256": "9c2a8c1a5e4d40a7e6a0c744703f797e5f25ac860c5546564663f41bd08e218a"
+        "bytes": 10478,
+        "sha256": "04effeb775290b451067a00fd1ad020fced086d42b092b0a10b2462738a4c95b"
       },
       "source_completeness.json": {
-        "bytes": 7003,
-        "sha256": "52d20c308ab9433f8c49a7264886e9d4646732acdec691069bc630d354ae6a71"
+        "bytes": 7006,
+        "sha256": "8e0895e41cb709ab166734882d52a6dbb2fb9a63cfa0f6c7890332dcc38ecafd"
       }
     }
   }
