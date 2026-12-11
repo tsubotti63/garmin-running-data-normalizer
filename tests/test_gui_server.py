@@ -752,7 +752,7 @@ class GuiPageScriptTest(unittest.TestCase):
         self.assertIn("takeLanguage(language);", changed.group(1))
         # A choice of the person is remembered, as the colors are.
         for source in (app, view):
-            self.assertIn("rememberLanguage({ language, stamp: follower.stamp() });", source)
+            self.assertIn("rememberLanguage({ language, stamp: follower.stamp(), heard: languagesHeard });", source)
             self.assertIn('callApi("/api/settings/language", { language, generation })', source)
         # Codex's read of the diff of Y3, 9: the language of the address is
         # the one given to startLanguage, and the list of the bar changes it;
@@ -764,7 +764,7 @@ class GuiPageScriptTest(unittest.TestCase):
             with self.subTest(page=name):
                 self.assertEqual(source.count('ui.language.addEventListener("change", () => changeLanguage(ui.language.value));'), 1)
                 self.assertIn(
-                    "    if (statusTaken) {\n      rememberLanguage({ language, stamp: follower.stamp() });\n    } else {\n      languageAsked = language;\n    }\n",
+                    "    if (statusTaken) {\n      rememberLanguage({ language, stamp: follower.stamp(), heard: languagesHeard });\n    } else {\n      languageAsked = language;\n    }\n",
                     source,
                 )
                 started = re.search(r"async function start\(\) \{(.*?)\n\}", source, re.DOTALL)
@@ -772,9 +772,73 @@ class GuiPageScriptTest(unittest.TestCase):
                 body = started.group(1)
                 self.assertLess(body.index("follower.start("), body.index("statusTaken = true;"))
                 self.assertIn(
-                    "    statusTaken = true;\n    if (languageAsked !== null) {\n      rememberLanguage({ language: languageAsked, stamp: follower.stamp() });\n      languageAsked = null;\n    }\n",
+                    "    statusTaken = true;\n    if (languageAsked !== null) {\n      rememberLanguage({ language: languageAsked, stamp: follower.stamp(), heard: languagesHeard });\n      languageAsked = null;\n    }\n",
                     body,
                 )
+
+    def test_a_choice_of_the_language_goes_to_the_other_tab_which_writes_nothing(self) -> None:
+        # Stage Y4d1 of v2.4.0 (Codex's review of 2.4.0rc1, 2), in the page
+        # scripts, which no test runs (the node tests check themeMessage): the
+        # page where the person chose the language tells the other tabs of the
+        # launch on the channel of the colors, and remembers it; the page that
+        # hears it shows it and keeps it for its tab, drops a choice of its
+        # own that waited for the status, and writes nothing.
+        view = (STATIC_ROOT / "view.mjs").read_text(encoding="utf-8")
+        app = (STATIC_ROOT / "app.mjs").read_text(encoding="utf-8")
+        for name, source in (("app.mjs", app), ("view.mjs", view)):
+            with self.subTest(page=name):
+                # Only the person's choice tells the other tabs: not the
+                # language of an address, nor one that the page heard.
+                self.assertEqual(source.count("themeChannel?.postMessage({ language });"), 1)
+                changed = re.search(r"\nfunction changeLanguage\(language\) \{(.*?)\n\}", source, re.DOTALL)
+                assert changed is not None
+                self.assertLess(
+                    changed.group(1).index("themeChannel?.postMessage({ language });"),
+                    changed.group(1).index("rememberLanguage({ language, stamp: follower.stamp(), heard: languagesHeard });"),
+                )
+                heard = re.search(r"\nfunction themeHeard\(event\) \{(.*?)\n\}", source, re.DOTALL)
+                assert heard is not None
+                self.assertIn("themeMessage(event.data, LANGUAGES)", heard.group(1))
+                begin = heard.group(1).index('"language")) {')
+                branch = heard.group(1)[begin : heard.group(1).index("} else {", begin)]
+                self.assertIn("languageAsked = null;", branch)
+                # The checker's review of the plan of Y4d1: a choice of this
+                # page made before one that it heard is not sent, also where
+                # its send waits for a reading of the status.
+                self.assertIn("languagesHeard += 1;", branch)
+                self.assertEqual(source.count("heard: languagesHeard }"), 2)
+                self.assertIn(
+                    "const rememberLanguage = sendLatest(async ({ language, stamp, heard }) => {\n"
+                    "  const generation = await follower.current(stamp);\n"
+                    "  if (generation === null || heard !== languagesHeard) {\n    return;\n  }\n",
+                    source,
+                )
+                for written in ("rememberLanguage", "callApi", "postMessage", "follower."):
+                    self.assertNotIn(written, branch)
+        self.assertIn(
+            "    languagesHeard += 1;\n    languageAsked = null;\n    state.language = message.language;\n"
+            "    writeStorage(LANGUAGE_STORAGE, message.language);\n    render();\n",
+            app,
+        )
+        self.assertIn("    languagesHeard += 1;\n    languageAsked = null;\n    takeLanguage(heard.language);\n", view)
+
+    def test_the_normalization_page_finds_a_file_that_another_tab_wrote_first(self) -> None:
+        # Stage Y4d1 of v2.4.0 (Codex's review of 2.4.0rc1, 1), in the page
+        # script, which no test runs (the node tests check settingsFollower):
+        # a status of the generation whose settings the page took already,
+        # read as the page comes forward, tells it that the file is there to
+        # forget, and never that it is gone, nor anything else.
+        app = (STATIC_ROOT / "app.mjs").read_text(encoding="utf-8")
+        self.assertIn("const follower = settingsFollower(readSettings, { moved: settingsMoved, same: settingsSame });", app)
+        same = re.search(r"\nfunction settingsSame\(settings\) \{(.*?)\n\}", app, re.DOTALL)
+        assert same is not None
+        self.assertEqual(
+            same.group(1),
+            "\n  if (settings?.present === true && !state.settingsPresent) {\n    state.settingsPresent = true;\n    render();\n  }",
+        )
+        # The view page has no button to forget, and takes nothing more.
+        view = (STATIC_ROOT / "view.mjs").read_text(encoding="utf-8")
+        self.assertIn("const follower = settingsFollower(readSettings, { moving: settingsMoving, moved: settingsMoved });", view)
 
     def test_the_switch_of_the_language_has_a_globe_and_both_names(self) -> None:
         # Stage Y3 of v2.4.0 (decision 20261118-1, the sample B): in the bar

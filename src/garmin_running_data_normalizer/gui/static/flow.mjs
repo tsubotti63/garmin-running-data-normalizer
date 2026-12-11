@@ -1490,12 +1490,18 @@ export function themeNowKey(dark) {
 // goes between the tabs: never the key, never a remembered place. From stage
 // U2 of v2.2.0 a forgetting, also one that left a file, tells the generation
 // of the settings after it, and the tab that hears it reads what is left.
-export function themeMessage(data) {
+// From stage Y4d1 of v2.4.0 (Codex's review of 2.4.0rc1, 2) a choice of the
+// language, one of the page's ``languages``, goes too, so that the pages that
+// are open show the language that the person chose last.
+export function themeMessage(data, languages = []) {
   if (data === null || typeof data !== "object" || Object.keys(data).length !== 1) {
     return null;
   }
   if (Object.hasOwn(data, "generation")) {
     return generationOf(data.generation) === null ? null : { generation: data.generation };
+  }
+  if (Object.hasOwn(data, "language")) {
+    return typeof data.language === "string" && languages.includes(data.language) ? { language: data.language } : null;
   }
   return THEME_CHOICES.includes(data.theme) ? { theme: data.theme } : null;
 }
@@ -1548,10 +1554,15 @@ export const SETTINGS_READ_WAIT_MS = 10000;
 // diff of U2). ``read`` gives the settings of the status, or null when it
 // could not read them; ``moving`` is called as the page moves on, and
 // ``moved`` with the settings that it takes (null when they could not be
-// read); neither waits for a reading.
+// read); neither waits for a reading. ``same`` is given the settings of a
+// status of the generation whose settings the page took already (stage Y4d1
+// of v2.4.0, Codex's review of 2.4.0rc1, 1): another tab may have written
+// the file meanwhile, which does not move the generation on; such a status
+// may also be older than a change of the page, so that only what goes one
+// way in a generation is taken from it.
 export function settingsFollower(
   read,
-  { moving = () => {}, moved = () => {}, wait = SETTINGS_READ_WAIT_MS, setTimer = setTimeout, clearTimer = clearTimeout } = {},
+  { moving = () => {}, moved = () => {}, same = () => {}, wait = SETTINGS_READ_WAIT_MS, setTimer = setTimeout, clearTimer = clearTimeout } = {},
 ) {
   let known = 0;
   // The generation whose settings the page took: behind the one that it
@@ -1629,7 +1640,7 @@ export function settingsFollower(
   // Whether the settings of a status that the page read are of the
   // generation now: a newer one moves the page on with them, and an older one
   // is of before. Those of the generation now are taken where a reading could
-  // not read them before.
+  // not read them before, and otherwise given to ``same``.
   function ofNow(settings) {
     const order = generationHeard(known, settings?.generation);
     if (order === "newer") {
@@ -1637,6 +1648,8 @@ export function settingsFollower(
     } else if (order === "same" && taken < known) {
       taken = known;
       moved(settings);
+    } else if (order === "same") {
+      same(settings);
     }
     return order === "same";
   }

@@ -1850,6 +1850,32 @@ test("another tab tells a choice of the colors or the generation after a forgett
   }
 });
 
+test("from stage Y4d1 of v2.4.0 another tab also tells a choice of the language, one of the page's", () => {
+  // Codex's review of 2.4.0rc1, 2: the pages that are open show the language
+  // that the person chose last.
+  const languages = ["en", "ja"];
+  assert.deepEqual(flow.themeMessage({ language: "en" }, languages), { language: "en" });
+  assert.deepEqual(flow.themeMessage({ language: "ja" }, languages), { language: "ja" });
+  for (const data of [
+    { language: "fr" },
+    { language: "" },
+    { language: "EN" },
+    { language: 1 },
+    { language: null },
+    { language: ["en"] },
+    { language: "en", theme: "dark" },
+    { language: "en", key: "k" },
+    { language: "en", generation: 3 },
+  ]) {
+    assert.equal(flow.themeMessage(data, languages), null, JSON.stringify(data));
+  }
+  // A page that gives no languages takes none; the colors and the generation
+  // go as before.
+  assert.equal(flow.themeMessage({ language: "en" }), null);
+  assert.deepEqual(flow.themeMessage({ theme: "dark" }, languages), { theme: "dark" });
+  assert.deepEqual(flow.themeMessage({ generation: 2 }, languages), { generation: 2 });
+});
+
 test("a generation of the settings only goes forward, and a stale answer tells the one now (stage U2 of v2.2.0)", () => {
   for (const value of [0, 1, 41]) {
     assert.equal(flow.generationOf(value), value);
@@ -1916,6 +1942,44 @@ test("a page moves on to a newer generation once, and takes the settings as the 
   asked.shift()({ generation: 6, present: true });
   await start;
   assert.deepEqual(events.at(-1), ["moved", 6, true]);
+});
+
+test("a status of the generation whose settings the page took already goes to same, and only it (stage Y4d1 of v2.4.0)", async () => {
+  // Codex's review of 2.4.0rc1, 1: another tab may write the file first,
+  // which does not move the generation on; the page is told of it as it
+  // comes forward.
+  const { asked, read } = statusReads();
+  const events = [];
+  const follower = flow.settingsFollower(read, {
+    moved: (settings) => events.push(["moved", settings?.generation ?? null, settings?.present ?? null]),
+    same: (settings) => events.push(["same", settings.generation, settings.present]),
+  });
+  follower.start(2);
+  // The page came forward: a status of the generation now.
+  const forward = follower.sync();
+  await settled();
+  asked.shift()({ generation: 2, present: true });
+  await forward;
+  assert.deepEqual(events, [["same", 2, true]]);
+  // A status read otherwise: of now, of before, and of a newer generation,
+  // which moves the page on.
+  assert.equal(follower.ofNow({ generation: 2, present: false }), true);
+  assert.equal(follower.ofNow({ generation: 1, present: true }), false);
+  assert.deepEqual(events, [["same", 2, true], ["same", 2, false]]);
+  assert.equal(follower.ofNow({ generation: 3, present: false }), false);
+  assert.deepEqual(events.slice(2), [["moved", 3, false]]);
+  // Where a reading could not read the settings of the generation now, the
+  // next status is taken as moved, and only then as same.
+  const lost = follower.heard(4);
+  await settled();
+  asked.shift()(null);
+  await lost;
+  assert.deepEqual(events.slice(3), [["moved", null, null]]);
+  assert.equal(follower.ofNow({ generation: 4, present: true }), true);
+  assert.deepEqual(events.slice(4), [["moved", 4, true]]);
+  assert.equal(follower.ofNow({ generation: 4, present: true }), true);
+  assert.deepEqual(events.slice(5), [["same", 4, true]]);
+  assert.equal(asked.length, 0);
 });
 
 test("a page that hears a newer generation as it starts keeps it, and takes the settings of now", async () => {
