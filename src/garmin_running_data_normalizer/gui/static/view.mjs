@@ -1308,7 +1308,7 @@ function changeTheme(event) {
 }
 
 function themeHeard(event) {
-  const heard = themeMessage(event.data);
+  const heard = themeMessage(event.data, LANGUAGES);
   if (heard === null) {
     return;
   }
@@ -1316,6 +1316,14 @@ function themeHeard(event) {
     // The other tab forgot the settings, or tried to: the page moves on to
     // the generation after it (stage U2 of v2.2.0).
     follower.heard(heard.generation);
+  } else if (Object.hasOwn(heard, "language")) {
+    // The other tab chose the language (stage Y4d1 of v2.4.0), which this
+    // page shows too, and this tab keeps; the other tab remembers it, so that
+    // this page writes nothing, and a choice of its own that waited for the
+    // status is of before.
+    languagesHeard += 1;
+    languageAsked = null;
+    takeLanguage(heard.language);
   } else {
     applyTheme(heard.theme);
     render();
@@ -1449,13 +1457,23 @@ function takeLanguage(language) {
 // cannot be read, the choice is not remembered, as nothing is.
 let statusTaken = false;
 let languageAsked = null;
+// The choices of the language that the page heard from another tab (stage
+// Y4d1 of v2.4.0, the checker's review of its plan): a choice of this page
+// made before one of them is of before, and is not sent, also where its send
+// waits for a reading of the status.
+let languagesHeard = 0;
 
 function changeLanguage(language) {
   if (LANGUAGES.includes(language)) {
     takeLanguage(language);
+    // The other tabs of this launch show it at once, as the colors (stage
+    // Y4d1 of v2.4.0, Codex's review of 2.4.0rc1, 2), so that the
+    // normalization page and the view page that it opens again keep it; only
+    // this page remembers it.
+    themeChannel?.postMessage({ language });
     // The next launch opens in it (stage Y3 of v2.4.0), as in the colors.
     if (statusTaken) {
-      rememberLanguage({ language, stamp: follower.stamp() });
+      rememberLanguage({ language, stamp: follower.stamp(), heard: languagesHeard });
     } else {
       languageAsked = language;
     }
@@ -1463,10 +1481,11 @@ function changeLanguage(language) {
 }
 
 // The language, with the stamp of the person's choice; a choice of before is
-// not sent.
-const rememberLanguage = sendLatest(async ({ language, stamp }) => {
+// not sent: one made before the settings were forgotten, or before a choice
+// that the page heard from another tab (stage Y4d1 of v2.4.0).
+const rememberLanguage = sendLatest(async ({ language, stamp, heard }) => {
   const generation = await follower.current(stamp);
-  if (generation === null) {
+  if (generation === null || heard !== languagesHeard) {
     return;
   }
   try {
@@ -11704,7 +11723,7 @@ async function start() {
     follower.start(state.settings.generation);
     statusTaken = true;
     if (languageAsked !== null) {
-      rememberLanguage({ language: languageAsked, stamp: follower.stamp() });
+      rememberLanguage({ language: languageAsked, stamp: follower.stamp(), heard: languagesHeard });
       languageAsked = null;
     }
     state.hints = viewHintsShown(state.settings);

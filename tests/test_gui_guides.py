@@ -3328,8 +3328,12 @@ class GuiGuideTest(unittest.TestCase):
             # Codex's review of the diff).
             "One way is left: in a tab that did not hear the message, a change made right after the page came forward can be written with the generation after a forgetting done in another window while the reading of the page waits on the server for seconds; by hand, the reading ends first.",
             "The generation holds for one GUI, as the lock does: the page of another launch cannot ask this server (its key is another), and two GUIs of two processes are outside it.",
-            "which carries the colors, and the generation of the settings after a forgetting (from stage U2 of v2.2.0; until then, the notice that they were forgotten), only; never the key.",
-            "carry the colors, the generation of the settings after a forgetting (from stage U2 of v2.2.0; until then, the notice that they were forgotten), and the notice that the app stopped; never the key.",
+            # From stage Y4d1 of v2.4.0 the language too (Codex's review of
+            # 2.4.0rc1, 2), and the file that another tab wrote first (1).
+            "which carries the colors, the generation of the settings after a forgetting (from stage U2 of v2.2.0; until then, the notice that they were forgotten), and from v2.4.0 the language that the person chose (see below), only; never the key.",
+            "carry the colors, the generation of the settings after a forgetting (from stage U2 of v2.2.0; until then, the notice that they were forgotten), from v2.4.0 the language that the person chose, and the notice that the app stopped; never the key.",
+            "From v2.4.0 (stage Y4d1, Codex's review of 2.4.0rc1) the normalization page also takes from a status of the generation that it follows that the file is there to forget, where the view page wrote it first, as writing does not move the generation on; it never takes from such a status that the file is gone, nor anything else, as the status may be older than a change of its own.",
+            "A page that hears it shows it and keeps it for its tab, writes nothing, and drops a choice of its own that waited for the status, so that the pages that are open show the language that the person chose last, and the page that one of them opens again keeps it.",
             "its distance by month (0 between its first and last use in the output, of the types counted that meet the conditions, also outside the period, as on the panels: stage U2)",
             "its activities by month, its first and last days in the period,",
         ):
@@ -3358,7 +3362,8 @@ class GuiGuideTest(unittest.TestCase):
                 self.assertNotIn("from .runs", code)
                 self.assertNotIn("from . import runs", code)
         flow = (STATIC_ROOT / "flow.mjs").read_text(encoding="utf-8")
-        self.assertIn("export function settingsFollower(\n  read,\n  { moving = () => {}, moved = () => {}, wait = SETTINGS_READ_WAIT_MS, setTimer = setTimeout, clearTimer = clearTimeout } = {},\n) {", flow)
+        # From stage Y4d1 of v2.4.0 with same (Codex's review of 2.4.0rc1, 1).
+        self.assertIn("export function settingsFollower(\n  read,\n  { moving = () => {}, moved = () => {}, same = () => {}, wait = SETTINGS_READ_WAIT_MS, setTimer = setTimeout, clearTimer = clearTimeout } = {},\n) {", flow)
         self.assertIn("export const SETTINGS_READ_WAIT_MS = 10000;", flow)
 
     def test_readme_puts_the_gui_first(self) -> None:
@@ -3953,6 +3958,8 @@ class GuiGuideTest(unittest.TestCase):
             "ja": (
                 "初めての起動では、画面の言語はブラウザーの言語に合わせます。画面の下の帯の「言語（Language）」で、英語と日本語を切り替えられます（地球の印を付け、名前に両方の言語を出すのは 2.4.0 から。2.3.0 までは「言語」）。"
                 "2.4.0 から、選んだ言語を GUI が覚え、次の起動からは 2 つのページともその言語で開きます。2.3.0 までは、そのタブの中だけで覚えました。",
+                # Stage Y4d1 of v2.4.0 (Codex's review of 2.4.0rc1, 2).
+                "2.4.0 から、2 つのページを開いているときは、一方で選んだ言語に、もう一方もすぐ変わります（画面の色と同じです）。",
                 "画面の色（「ライト」か「ダーク」を選んだとき）、言語（2.4.0 から）、見るページで並べた項目と、項目の棚の開け閉め。",
                 "画面の下の帯（「言語（Language）」と「終了」のある帯）は、",
                 "2.4.0 から言語も忘れます。開いているページの言語はそのままで、次の起動はブラウザーの言語からです。",
@@ -3961,6 +3968,8 @@ class GuiGuideTest(unittest.TestCase):
                 "At the first launch, the page follows your browser's language. You can switch between English and Japanese under **Language (言語)** in the bar at the bottom of the page; "
                 "from 2.4.0 its name shows both languages, after a globe, so that it is found on a page of either language (up to 2.3.0, **Language**). From 2.4.0 the GUI remembers your choice, and later launches open both pages in it; "
                 "up to 2.3.0, the choice was kept for that browser tab only.",
+                # Stage Y4d1 of v2.4.0 (Codex's review of 2.4.0rc1, 2).
+                "From 2.4.0, while both pages are open, the language that you choose on one of them shows on the other at once, as the appearance does.",
                 "the appearance (when **Light** or **Dark** is chosen), the language (from 2.4.0), and the items and the item shelf of the view page;",
                 "The bar at the bottom of the page, with **Language (言語)** and **Quit**,",
                 "From 2.4.0 it forgets the language too: the pages that are open keep theirs, and the next launch follows the browser.",

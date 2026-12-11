@@ -302,7 +302,12 @@ it, and whether the marks show), drops the answers of the changes asked
 before, and does not send a change of before. As a page comes forward
 (`visibilitychange` and `focus`), it reads `/api/status` again, so that a tab
 that did not hear the message moves on before the person changes anything
-there. A change of the person takes a stamp as it is made: it goes with the
+there. From v2.4.0 (stage Y4d1, Codex's review of 2.4.0rc1) the normalization
+page also takes from a status of the generation that it follows that the file
+is there to forget, where the view page wrote it first, as writing does not
+move the generation on; it never takes from such a status that the file is
+gone, nor anything else, as the status may be older than a change of its own.
+A change of the person takes a stamp as it is made: it goes with the
 generation that the reading on its way then reads, or else with that of its
 moment, and not at all where the page heard of a forgetting by a message
 since, as it was made before that forgetting; a reading that gives no answer
@@ -504,9 +509,10 @@ so that 2.0.x still reads the file and leaves the colors out.
   set every color. Light keeps the light colors also where the browser is
   dark.
 - A change is told to the other tabs of the launch with a `BroadcastChannel`,
-  which carries the colors, and the generation of the settings after a
+  which carries the colors, the generation of the settings after a
   forgetting (from stage U2 of v2.2.0; until then, the notice that they were
-  forgotten), only; never the key.
+  forgotten), and from v2.4.0 the language that the person chose (see below),
+  only; never the key.
 - Where the system forces its own colors, the page takes the system's colors,
   and the radio buttons of Appearance still show.
 - While the page has no connection to the server, the choice cannot be
@@ -531,6 +537,14 @@ the file, leaves the key out, and drops it when it writes the settings.
   nothing sets the language again from the settings, and the view page that
   the normalization page opens again in its tab takes the language of that
   page.
+- The page where the person chose the language tells the other tabs of the
+  launch on the channel of the colors (stage Y4d1, Codex's review of
+  2.4.0rc1, in which the other page kept its language until it was opened
+  again), and only that page remembers it. A page that hears it shows it and
+  keeps it for its tab, writes nothing, and drops a choice of its own that
+  waited for the status, so that the pages that are open show the language
+  that the person chose last, and the page that one of them opens again keeps
+  it.
 - Forgetting the settings forgets the language. The pages that are open keep
   theirs, and their tabs their choice, until the app starts again; the next
   launch follows the browser.
@@ -2150,8 +2164,9 @@ Processing:
   is used by the tests.
 - The messages between the tabs of a launch (`BroadcastChannel`, v2.1.0) carry
   the colors, the generation of the settings after a forgetting (from stage U2
-  of v2.2.0; until then, the notice that they were forgotten), and the notice
-  that the app stopped; never the key. The view page reads outputs, and from
+  of v2.2.0; until then, the notice that they were forgotten), from v2.4.0 the
+  language that the person chose, and the notice that the app stopped; never
+  the key. The view page reads outputs, and from
   v2.3.0 FIT files in the Snapshot Store that the GUI remembers (that of one
   activity when its laps are asked for, and those of the activities with
   shoes of a period when their work laps are counted), through the server

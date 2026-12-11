@@ -104,10 +104,10 @@ normalization, its outputs, and the Snapshot Store are those of v2.2.1;
 v2.3.0 does not open an output that v2.2.1 made. See
 [What v2.3.0 adds](#what-v230-adds).
 
-Implementation candidate: **v2.4.0rc1** (the first release candidate of
-v2.4.0, published on TestPyPI; Production PyPI and the latest GitHub Release
-stay v2.3.0). It is a test version, for checking v2.4.0 before its release:
-for normal use, install the stable release v2.3.0. It adds to the sleep rows
+Implementation candidate: **v2.4.0rc2** (the second release candidate of
+v2.4.0, for TestPyPI; Production PyPI and the latest GitHub Release stay
+v2.3.0). It is a test version, for checking v2.4.0 before its release: for
+normal use, install the stable release v2.3.0. It adds to the sleep rows
 of the outputs and to the view page the sleep need, where the sleep records of
 the Export hold it, says why it does not show the laps of a FIT file that
 holds too many laps or sessions, and shows the switch of the language with a
@@ -118,8 +118,8 @@ rows gain, the catalog of the schema that lists them, and the audit of the
 sleep files, which no longer counts it as unread. Only the version that an
 output records, the sleep need, and what is computed from them, differ; an
 output made from a Snapshot Store also records v2.18 of the rules of merging,
-in place of v2.17. v2.4.0rc1 does not open an output of v2.3.0. **Install**
-below says how to try it.
+in place of v2.17. v2.4.0rc2 does not open an output of v2.3.0. **Install**
+below says how to try it once it is published.
 
 v2.2.1 fixes small things of the GUI: the view page opens the output again
 when it finds that the output changed, the questions before quitting and
@@ -299,22 +299,22 @@ in the GUI Guide. Its
 gives one line for macOS and one for Windows PowerShell that make a virtual
 environment, install this app in it, and make the icon.
 
-The release candidate v2.4.0rc1 is a test version, for checking v2.4.0 before
-its release; for normal use, install the stable release as above. It is
-published on TestPyPI. Install it in a virtual environment of its own, and
+The release candidate v2.4.0rc2 is a test version, for checking v2.4.0 before
+its release; for normal use, install the stable release as above. Once it is
+published on TestPyPI, install it in a virtual environment of its own, and
 start the GUI with the Python of that environment, without an icon. The
 lines give Production PyPI too, so that pip finds the dependencies that
 TestPyPI may not provide, such as `tzdata` on Windows; pip looks for each
 package on both. On macOS:
 
 ```bash
-python3 -m venv ~/garmin-normalizer-rc && ~/garmin-normalizer-rc/bin/python -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ garmin-running-data-normalizer==2.4.0rc1 && ~/garmin-normalizer-rc/bin/python -m garmin_running_data_normalizer gui
+python3 -m venv ~/garmin-normalizer-rc && ~/garmin-normalizer-rc/bin/python -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ garmin-running-data-normalizer==2.4.0rc2 && ~/garmin-normalizer-rc/bin/python -m garmin_running_data_normalizer gui
 ```
 
 In Windows PowerShell:
 
 ```powershell
-py -m venv "$HOME\garmin-normalizer-rc"; if ($?) { & "$HOME\garmin-normalizer-rc\Scripts\python.exe" -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ garmin-running-data-normalizer==2.4.0rc1; if ($?) { & "$HOME\garmin-normalizer-rc\Scripts\python.exe" -m garmin_running_data_normalizer gui } }
+py -m venv "$HOME\garmin-normalizer-rc"; if ($?) { & "$HOME\garmin-normalizer-rc\Scripts\python.exe" -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ garmin-running-data-normalizer==2.4.0rc2; if ($?) { & "$HOME\garmin-normalizer-rc\Scripts\python.exe" -m garmin_running_data_normalizer gui } }
 ```
 
 When you try it:
@@ -326,16 +326,17 @@ When you try it:
   `garmin-running-data-normalizer` (in `Library/Application Support` of your
   home folder on a Mac, in `LOCALAPPDATA` on Windows), and the marks of the
   view page in `gui-marks.json` there, in the same form: each version reads
-  what the other saves. v2.3.0 leaves out the language that v2.4.0rc1
-  remembered, and drops it when it saves the settings.
-- v2.4.0rc1 does not open an output that v2.3.0 made, as no version opens the
+  what the other saves. v2.3.0 leaves out the language that v2.4.0rc2
+  remembered and the item **Sleep need**, and drops them when it saves the
+  settings; a layout of yours that has only that item is left out whole.
+- v2.4.0rc2 does not open an output that v2.3.0 made, as no version opens the
   output of another: normalize again into a new folder (with a Snapshot
   Store, make a new output from the Snapshots it holds, without importing
   them again; it has the sleep need where the Exports of the Snapshots have
-  it). **Compare with the output before** compares two outputs of v2.4.0rc1,
+  it). **Compare with the output before** compares two outputs of v2.4.0rc2,
   from the second one that it makes.
 - **Forget the remembered settings…** of either version removes both files,
-  with the language that v2.4.0rc1 remembered, and the half-written files that
+  with the language that v2.4.0rc2 remembered, and the half-written files that
   a write leaves when the app stops in the middle of it (on Windows, once they
   are ten minutes old). Neither removes the Snapshot Store or the outputs.
 - To keep the settings of v2.3.0 as they are, copy the file before you try

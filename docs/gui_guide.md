@@ -646,7 +646,8 @@ With `--no-browser`, it only prints the address, for you to open.
   globe, so that it is found on a page of either language (up to 2.3.0,
   **Language**). From 2.4.0 the GUI remembers your choice, and later launches
   open both pages in it; up to 2.3.0, the choice was kept for that browser
-  tab only.
+  tab only. From 2.4.0, while both pages are open, the language that you
+  choose on one of them shows on the other at once, as the appearance does.
 - The bar at the bottom of the page, with **Language (言語)** and **Quit**,
   stays at the bottom of the window while you scroll the page.
 - In the bar at the bottom, **Appearance** chooses the colors of the page

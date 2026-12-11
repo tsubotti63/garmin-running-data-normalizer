@@ -330,7 +330,11 @@ def test_a_release_candidate_says_how_to_try_it_beside_the_stable_release() -> N
     # comparison with the output before needs two outputs of the candidate
     # (stage Y4a of v2.4.0).
     for sentence in (
-        f"v{stable} leaves out the language that v{rc} remembered, and drops it when it saves the settings.",
+        # From 2.4.0rc2 with the item Sleep need, which v2.3.0 leaves out
+        # too, and a layout of that item alone (Codex's review of the diff of
+        # Y4e, 1).
+        f"v{stable} leaves out the language that v{rc} remembered and the item **Sleep need**, and drops them "
+        "when it saves the settings; a layout of yours that has only that item is left out whole.",
         f"**Forget the remembered settings…** of either version removes both files, with the language that v{rc} "
         "remembered, and the half-written files that a write leaves when the app stops in the middle of it (on "
         "Windows, once they are ten minutes old).",
@@ -344,7 +348,7 @@ def test_a_release_candidate_says_how_to_try_it_beside_the_stable_release() -> N
     ) if of_2_4_0 else ():
         assert sentence in readme, sentence
     for sentence in (
-        f"v{stable} は、v{rc} が覚えた言語を使わず、設定を保存すると消します。",
+        f"v{stable} は、v{rc} が覚えた言語と項目「睡眠の必要量」を使わず、設定を保存すると消します。",
     ) if of_2_4_0 else ():
         assert sentence in japanese, sentence
 

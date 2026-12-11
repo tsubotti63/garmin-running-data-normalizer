@@ -145,7 +145,7 @@ def _add_install_line(root: Path, relative: str, line: str) -> None:
 # (stage E2b). While the source is itself a candidate, it is that candidate,
 # whose lines the README already holds (as for 2.2.0rc1, 2.2.1rc1, and
 # 2.3.0rc1 to 2.3.0rc3).
-CANDIDATE = "2.4.0rc1"
+CANDIDATE = "2.4.0rc2"
 
 
 def _as_candidate(root: Path) -> None:
