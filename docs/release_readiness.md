@@ -1,5 +1,43 @@
 # Release Readiness
 
+## v2.4.0 stable release
+
+Version `2.4.0` is published as the release that takes in the sleep need that
+Garmin gives with a sleep record of the Export, in the sleep rows of the
+outputs and on the view page of the local GUI, tells a FIT file of too many
+laps or sessions apart in the window of the laps, and shows the switch of the
+language with a globe and both names, remembering the language that you
+choose. It is v2.4.0rc2 with the version 2.4.0, the documents of the stable
+release, and the pictures of the GUI Guides taken again with 2.4.0. From
+v2.4.0rc2, the package's Python changes only in the version in `__init__.py`,
+and the files of the page do not change. The release publishes directly to
+Production PyPI through the protected `pypi` Environment; it is not published
+on TestPyPI.
+
+The Windows CI runs every Windows step with v2.4.0 and Python 3.11, and the
+Windows tests and the isolated wheel installation with Python 3.15.
+With v2.4.0rc1 and with v2.4.0rc2, a macOS machine installed the package from
+TestPyPI into a new environment: the 113 files that it installed have the
+same bytes as the `src` of its tag. For the same synthetic Snapshot Store,
+v2.3.0 and v2.4.0rc1 made outputs that differ only in the version, the sleep
+need, the rules of merging, and what is computed from them, and each refused
+the output of the other. 2.4.0rc1 kept the settings and the marks of v2.3.0,
+and v2.3.0 read the settings that 2.4.0rc1 saved without the language. A
+scripted browser, in Chrome and in the WebKit of Playwright, measured the
+sleep need, the window of the laps, the switch of the language in both
+languages, and, side by side with v2.3.0, the windows, the notes, and the
+panels of the view page. In Safari, a hand check looked at the switch of the
+language, the sleep need on the view page, and a launch after choosing
+English and quitting. With v2.4.0rc2 installed from TestPyPI, a script
+opened both pages of one launch in Chrome and in that WebKit, as before its
+publication (see the v2.4.0rc2 section), and walked the steps of that hand
+check in that WebKit; v2.4.0rc2 was not checked by hand. Windows was not
+checked by hand. From v2.4.0rc2, only the version and the documents change.
+
+The release source is the `main` commit that merges the v2.4.0 release
+preparation pull request. Its annotated tag, GitHub Release, and publish
+workflow evidence are recorded in this section after publication.
+
 ## v2.4.0rc2 release candidate
 
 Version `2.4.0rc2`, the second release candidate of v2.4.0, is published on
@@ -10,8 +48,8 @@ other page of the launch, as the colors do, so that the view page that the
 normalization page opens again keeps it; and the normalization page finds a
 settings file that the view page wrote first, as it comes forward, so that
 "Forget the remembered settings…" can be pressed without reloading it.
-Production PyPI and the latest GitHub Release stay v2.3.0, and no GitHub
-Release was made for the release candidate.
+When it was published, Production PyPI and the latest GitHub Release were
+v2.3.0, and no GitHub Release was made for the release candidate.
 
 From v2.4.0rc1, the package changes only in the pages of the GUI and in the
 version: three files of `gui/static` and `__init__.py`; no other file under
@@ -102,9 +140,9 @@ stages Y1 to Y3 and Y4a (#250 to #253): the sleep need in the sleep rows of
 the outputs and on the view page, where the sleep records of the Export hold
 it; a reason of its own in the window of the laps for a FIT file of too many
 laps or sessions; and the switch of the language of the pages, shown with a
-globe and both names, with the language that the GUI remembers. Production
-PyPI and the latest GitHub Release stay v2.3.0, and no GitHub Release was made
-for the release candidate.
+globe and both names, with the language that the GUI remembers. When it was
+published, Production PyPI and the latest GitHub Release were v2.3.0, and no
+GitHub Release was made for the release candidate.
 
 From v2.3.0, the package changes in 23 files under `src`: the version, the
 reading of the sleep need of the Sleep records with the count of their private
@@ -1607,11 +1645,15 @@ apply only to a future stable promotion and do not reopen v1.3 scope.
 - Default branch: `main`
 - License: `Apache-2.0`
 - GitHub Actions: Operational
-- Current source and package version: `2.4.0rc2`
-- Current Production PyPI version: `2.3.0`
-- Latest GitHub Release: `v2.3.0`
+- Current source and package version: `2.4.0`
+- Current Production PyPI version: `2.4.0`
+- Latest GitHub Release: `v2.4.0`
 - GitHub Release: Public, non-prerelease, and marked latest
 - PyPI packaging readiness: PASS on `main`
+- TestPyPI `2.4.0`: Not used; the release publishes directly to Production
+  PyPI through the protected `pypi` Environment
+- Production PyPI `2.4.0`: Published through Trusted Publishing; the publish
+  workflow verifies the exact-version install
 - TestPyPI `2.3.0`: Not used; the publish workflow's TestPyPI jobs were
   skipped
 - Production PyPI `2.3.0`: Published and exact-version install verified by the
@@ -1678,12 +1720,12 @@ apply only to a future stable promotion and do not reopen v1.3 scope.
   Environments; target approval variables are disabled after use
 
 The repository is public and under ongoing maintenance. Existing release tags
-and GitHub Releases remain immutable. v2.3.0 is the current stable release;
+and GitHub Releases remain immutable. v2.4.0 is the current stable release;
 v2.4.0rc2, v2.4.0rc1, v2.3.0rc3, v2.3.0rc2, v2.3.0rc1, v2.2.1rc1, v2.2.0rc2,
 v2.2.0rc1, v2.1.0rc1, v2.0.1rc1, v2.0.0rc5, v2.0.0rc4, v2.0.0rc3, v2.0.0rc2,
-and v2.0.0rc1 are release candidates on TestPyPI only; v2.2.1, v2.2.0, v2.1.0,
-v2.0.1, v2.0.0, v1.7.1, v1.7.0, v1.6.0, v1.5.0, v1.4.1, v1.4.0, and v1.3.3 are
-historical releases.
+and v2.0.0rc1 are release candidates on TestPyPI only; v2.3.0, v2.2.1, v2.2.0,
+v2.1.0, v2.0.1, v2.0.0, v1.7.1, v1.7.0, v1.6.0, v1.5.0, v1.4.1, v1.4.0, and
+v1.3.3 are historical releases.
 The v2.4.0rc2, v2.4.0rc1, v2.3.0rc3, v2.3.0rc2, v2.3.0rc1, v2.2.1rc1,
 v2.2.0rc2, v2.2.0rc1, v2.1.0rc1, v2.0.1rc1, v2.0.0rc5, v2.0.0rc4, v2.0.0rc3,
 v2.0.0rc2, and v2.0.0rc1 tag and TestPyPI publication evidence was recorded
@@ -1691,7 +1733,8 @@ only after the corresponding external state was observed.
 The v2.3.0, v2.2.1, v2.2.0, v2.1.0, v2.0.1, v2.0.0, v1.7.1, v1.7.0, v1.6.0,
 v1.5.0, v1.4.1, v1.4.0, and v1.3.3 tag, GitHub Release, and Production PyPI
 publication evidence was recorded only after the corresponding external state
-was observed.
+was observed; the v2.4.0 publication evidence is added to this document after
+it is observed.
 
 ## Windows CI correction
 
@@ -1712,6 +1755,9 @@ other Windows steps show no failed command in their logs. Tags, GitHub
 Releases, Production PyPI files, and release notes are unchanged.
 
 ## Current release assessment
+
+The v2.4.0 release assessment is recorded here after publication, from the
+release source's main CI run and the Production publish workflow run.
 
 The v2.3.0 release source passed main CI run `44073448670` (`test` and
 `test-python-3-15` on Ubuntu, `macos-python-3-15`, and `windows-runtime` and

@@ -13,6 +13,56 @@ canonical platform repository:
 
 - [AI Collaboration Platform — CHANGELOG](https://github.com/tsubotti63/ai-collaboration-platform/blob/main/CHANGELOG.md)
 
+## v2.4.0 — stable Production release
+
+Published as the annotated `v2.4.0` tag, the latest stable
+[GitHub Release](https://github.com/tsubotti63/garmin-running-data-normalizer/releases/tag/v2.4.0),
+and the verified
+[Production PyPI distribution](https://pypi.org/project/garmin-running-data-normalizer/2.4.0/).
+
+### Added
+
+- The sleep rows of the outputs hold the sleep need that Garmin gives with a
+  sleep record of the Export, in its `sleepNeedDTO` object, in eight fields;
+  the private fields of the object are not read, and the audit of the sleep
+  files only counts them.
+- The view page has the item **Sleep need** among the **Garmin estimates**,
+  and `series` writes its rows.
+
+### Changed
+
+- The switch of the language at the bottom of both pages shows a globe and
+  both names, and the GUI remembers the language that you choose: later
+  launches open both pages in it, and while both pages are open, the
+  language chosen on one of them shows on the other at once.
+  **Forget the remembered settings…** forgets it too.
+- The GUI Guide says what 2.4.0 adds and changes; its pictures are taken
+  again with 2.4.0.
+
+### Fixed
+
+- The window of the laps says why it does not show the laps of a FIT file of
+  more than 10,000 laps or 1,000 sessions, and the work laps of the shoes
+  count such a run as not counted for that reason; up to 2.3.0, it said that
+  the file could not be read as an activity.
+- Where the view page writes the settings file first, the normalization page
+  finds it as it comes forward, so that **Forget the remembered settings…**
+  can be pressed without loading the page again; up to 2.3.0, the page
+  found it only when it was loaded again or saved the settings itself.
+
+### Compatibility
+
+- For the same input, timezone, and options, the processing, the 17
+  datasets, stable keys, output paths, the Snapshot Store format, the Product
+  exit mapping, and the commands and options of the command line remain those
+  of v2.3.0. The sleep rows gain the eight fields of the sleep need (255
+  fields, 247 before), and the schema catalog lists them. Outputs record
+  `2.4.0`, and an output made from a Snapshot Store records v2.18 of the rules
+  of merging; the view page and `series` read only outputs of this version.
+  The settings file of the GUI keeps its form and adds the language, which
+  v2.3.0 leaves out with the item **Sleep need**. See the
+  [v2.4.0 Release Notes](docs/release_notes/v2.4.0.md).
+
 ## v2.3.0 — stable Production release
 
 Published on 2026-11-17 JST as the annotated `v2.3.0` tag, the latest stable

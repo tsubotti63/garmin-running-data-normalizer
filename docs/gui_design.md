@@ -4,9 +4,10 @@
   command opens the GUI. The view page and the colors of the page are added
   in v2.1.0; the sections marked v2.1.0 describe them. What v2.2.0 adds to
   the view page, and the timezone that the settings remember, are described
-  where the text says v2.2.0, what v2.2.1 fixes where it says v2.2.1, and
-  what v2.3.0 adds and fixes where it says v2.3.0.
-- Applies to: stable v2.3.0
+  where the text says v2.2.0, what v2.2.1 fixes where it says v2.2.1,
+  what v2.3.0 adds and fixes where it says v2.3.0, and what v2.4.0 adds and
+  changes where it says v2.4.0.
+- Applies to: stable v2.4.0
 - Authority: maintainer design record agreed by the Human maintainer on
   2026-10-10 and revised by the Human maintainer's decisions of 2026-10-11.
   Product contracts, tests, and the stable release remain the behavior
@@ -2518,6 +2519,8 @@ alone, and reduced motion.
 | W6 (v2.2.1) | A release candidate on TestPyPI, 2.2.1rc1, checked on macOS; then the documents that users read, the version 2.2.1, its publication, and its record |
 | X1–X12p (v2.3.0) | What 2.3.0 adds and fixes, in pull requests #223 to #235: a question closes by Escape wherever the focus is and a half-written file that stays is told (X1); a long race name wraps and the save window keeps its buttons in view (X2); the laps of an activity with the kinds that its FIT file records, read from the Snapshot Store, and the cadence in steps per minute (X9b, X9c, X10); the work laps of each pair of shoes (X11); race days by day too and over 2 or 4 weeks (X3); the highest of each year (X4); pictures as PNG in the sizes of posts (X5); why a period of a panel left records out (X6); the records that changed since the output before (X7); and where the names show (X12p) |
 | X12 (v2.3.0) | Three release candidates on TestPyPI, 2.3.0rc1 to 2.3.0rc3, with the windows of the right column kept inside it, the notes of a panel opened in place, the panels kept still under the pointer, and the names and the laps of the list kept in a narrow window (pull requests #238 and #241 to #243), checked on macOS and a physical Windows machine; then the documents that users read, the version 2.3.0, its publication, and its record |
+| Y1–Y3 (v2.4.0) | What 2.4.0 adds and changes, in pull requests #250 to #252: the sleep need of the sleep records of the Export in the sleep rows of the outputs and on the view page, without the private fields of its object (Y1); a reason of its own in the window of the laps for a FIT file of too many laps or sessions (Y2); and the switch of the language shown with a globe and both names, with the language that the settings remember (Y3) |
+| Y4 (v2.4.0) | Two release candidates on TestPyPI, 2.4.0rc1 and 2.4.0rc2, the second with the language that you choose shown at once on the other page that is open, and the settings file that the view page wrote first found by the normalization page (pull request #255), checked on macOS; then the documents that users read, the version 2.4.0, its publication, and its record |
 
 Installing a release candidate from TestPyPI used Production PyPI as an
 extra index for dependencies, such as `tzdata` on Windows, that TestPyPI may

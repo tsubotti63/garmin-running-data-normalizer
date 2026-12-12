@@ -4,6 +4,30 @@ This file records factual Garmin Running Data Normalizer product changes. The
 Product-owned root `CHANGELOG.md` routes readers here; the AI Collaboration
 Platform maintains its own separate changelog.
 
+## v2.4.0 — stable Production release of the sleep need
+
+Status: published as the annotated tag, the latest stable GitHub Release, and a
+verified Production PyPI distribution.
+
+- Adds the sleep need that Garmin gives with a sleep record of the Export to
+  the sleep rows of the outputs (eight fields from `sleepNeedDTO`, without its
+  private fields) and to the view page (**Sleep need** among the **Garmin
+  estimates**); `series` writes its rows.
+- Tells a FIT file of too many laps or sessions apart in the window of the
+  laps and in the work laps of the shoes.
+- Shows the switch of the language with a globe and both names, remembers
+  the language that you choose, and shows it at once on the other page that
+  is open.
+- Lets **Forget the remembered settings…** of the normalization page forget a
+  settings file that the view page wrote first, without loading the page
+  again.
+- Preserves the processing, the 17 datasets, stable keys, the command line,
+  the Snapshot lifecycle contract and policy registry `v1.0`, the form of the
+  settings and the marks, and the `0 / 0 / 3 / 2` Product exit mapping; the
+  sleep rows gain eight fields, and the settings the language. Outputs of
+  v2.3.0 are refused by the checks of v2.4.0; the view page and `series` read
+  only outputs of this version.
+
 ## v2.3.0 — stable Production GUI feature release
 
 Status: published as the annotated tag, the latest stable GitHub Release, and a

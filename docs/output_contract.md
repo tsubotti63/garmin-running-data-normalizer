@@ -2,13 +2,12 @@
 
 ## Status and authority
 
-- Current stable contract: v2.3.0
-- Implementation candidate: v2.4.0rc2 (TestPyPI only)
+- Current stable contract: v2.4.0
 - Compatibility family: stable 2.x
 
-This document describes the current stable contract, v2.3.0, which keeps the
+This document describes the current stable contract, v2.4.0, which keeps the
 Run-All contract of v2.0.0, the first of the `2.x` family, and the CSV file of
-the `series` command that v2.1.0 adds ([Additive v2.1 series CSV](#additive-v21-series-csv)); v2.2.0, v2.2.1, and v2.3.0 change neither. It keeps the core layout and
+the `series` command that v2.1.0 adds ([Additive v2.1 series CSV](#additive-v21-series-csv)); v2.2.0, v2.2.1, and v2.3.0 change neither, and v2.4.0 adds to the Sleep rows the fields of the sleep need (see the paragraph that begins "Starting with v2.4.0"). It keeps the core layout and
 the additive layers of the `1.x` family, and identifies when each of them
 entered; text that begins "Starting with v2.0.0" describes what v2.0.0
 changes.
@@ -104,7 +103,11 @@ Starting with v2.4.0, Sleep rows add the `sleep_need_*` fields, the sleep
 need that Garmin gives with a Sleep record, as the Export gives it; the
 private fields of its object are left out and counted in
 `excluded_private_field_presence_counts` of `audit/sleep_daily.json` (see
-[Wellness and Daily Metrics](wellness_metrics.md#dataset-contracts)).
+[Wellness and Daily Metrics](wellness_metrics.md#dataset-contracts)). The
+view page of the GUI and `series` take one of them,
+`sleep_need_actual_minutes`, as the item `sneed`, in minutes, and only from
+the Sleep rows that may be used as analysis context, as for their other items
+of sleep.
 
 The Dataset Catalog, Dataset Relationship Catalog, and Analysis Handoff
 Specification are normative human-readable guidance projected from those

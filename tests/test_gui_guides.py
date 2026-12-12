@@ -784,21 +784,29 @@ class GuiGuideTest(unittest.TestCase):
                 "The place of an Export, **Name of the new folder** in box 3, and the way to normalize are not remembered (nor was the language, up to 2.3.0).",
                 "it does not use the settings that 2.2.0 remembered, and starts as a first launch. It does not write over their file, so it does not remember what you choose while you use it; back in 2.2.0, what 2.2.0 remembered is used as before.",
                 "**Forget the remembered settings…** of the earlier version removes that file, so that it forgets what 2.2.0 remembered too, such as the timezone of Box 3",
+                # v2.4.0 Y4e: 2.4.0 keeps the settings and the marks in the
+                # form of 2.3.0, with the language; going back, 2.3.0 leaves
+                # out the language (stage Y3) and the item of the sleep need
+                # (stage Y1), with a layout of the person that has only that
+                # item, and drops them when it saves (Codex's read of the
+                # diff of Y4e).
+                "When you go back from 2.4.0 to 2.3.0, 2.3.0 uses the settings and the marks that 2.4.0 remembered, as both versions keep them in the same form; only the language and the item **Sleep need**, which 2.3.0 does not have, are left out, and 2.3.0 drops them when it saves the settings. The item is left out of the items shown and of your layouts, and a layout of yours that has only that item is left out whole.",
                 # v2.3.0 X12e: 2.3.0 keeps the settings and the marks in the
                 # form of 2.2.1; going back, 2.2.1 forgets only a span of 2
                 # or 4 weeks before a race day (stage X3).
                 "When you go back from 2.3.0 to 2.2.1, 2.2.1 uses the settings and the marks that 2.3.0 remembered, as both versions keep them in the same form; only a span of 2 or 4 weeks before a race day, which 2.2.1 does not have, is forgotten, and the span opens with 16 weeks.",
                 # v2.2.1 W6e: 2.2.1 keeps the settings and the marks in the
                 # form of 2.2.0, so that going back to 2.2.0 keeps them.
-                "When you go back from 2.2.1 to 2.2.0, 2.2.0 uses the settings and the marks that 2.2.1 remembered as they are, as both versions keep them in the same form; what follows of 2.2.0 holds for 2.2.1 and 2.3.0 too.",
+                "When you go back from 2.2.1 to 2.2.0, 2.2.0 uses the settings and the marks that 2.2.1 remembered as they are, as both versions keep them in the same form; what follows of 2.2.0 holds for 2.2.1, 2.3.0, and 2.4.0 too.",
             ),
             "ja": (
                 "前に出力を作った正規化のタイムゾーン（2.2.0 から）。2 回目からは、3 の箱がこのタイムゾーンで決まります（「（前回のまま）」）。",
                 "エクスポートの場所、3 の箱の「新しく作るフォルダーの名前」、正規化のしかたは覚えません（言語も、2.3.0 までは覚えませんでした）。",
                 "2.2.0 が覚えた設定は使われず、初めての起動として始まります。戻したバージョンは、2.2.0 の設定のファイルを書き換えないので、戻している間に選んだことは覚えません。2.2.0 にまた戻すと、2.2.0 が覚えていたものが、そのまま使われます。",
                 "「覚えた設定を消す…」を押すと、そのファイルを消すので、2.2.0 が覚えたもの（3 の箱のタイムゾーンや、見るページで覚えたものなど）も消えます。",
+                "2.4.0 から 2.3.0 に戻したときは、2.4.0 が覚えた設定と印が使われます（2 つのバージョンは、設定と印を同じ形で残します）。ただし、2.3.0 に無い言語と項目「睡眠の必要量」だけは使われず、2.3.0 が設定を保存すると消えます。この項目は、見るページで並べた項目と自分のレイアウトから外れ、この項目だけの自分のレイアウトは、レイアウトごと外れます。",
                 "2.3.0 から 2.2.1 に戻したときは、2.3.0 が覚えた設定と印が使われます（2 つのバージョンは、設定と印を同じ形で残します）。ただし、2.2.1 に無い「範囲」の「2 週前から大会の日まで」と「4 週前から大会の日まで」だけは忘れ、16 週で開きます。",
-                "2.2.1 から 2.2.0 に戻したときは、2.2.1 が覚えた設定と印が、そのまま使われます（2 つのバージョンは、設定と印を同じ形で残します）。下の 2.2.0 のことは、2.2.1 と 2.3.0 にも当てはまります。",
+                "2.2.1 から 2.2.0 に戻したときは、2.2.1 が覚えた設定と印が、そのまま使われます（2 つのバージョンは、設定と印を同じ形で残します）。下の 2.2.0 のことは、2.2.1・2.3.0・2.4.0 にも当てはまります。",
             ),
         }
         before = {"en": "The timezone is not remembered", "ja": "タイムゾーンは覚えません"}
@@ -3375,8 +3383,8 @@ class GuiGuideTest(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         order = (
             "### Who this is for\n", "### Use it with the GUI\n", "### What you get\n", "### Try it\n",
-            "(#what-v230-adds)", "## Why this project\n", "### Built from a runner's own workflow\n",
-            "## Install\n", "## Non-goals\n", "## What v2.3.0 adds\n", "## What v2.2.1 fixes\n", "## What v2.2.0 adds\n",
+            "(#what-v240-adds)", "## Why this project\n", "### Built from a runner's own workflow\n",
+            "## Install\n", "## Non-goals\n", "## What v2.4.0 adds\n", "## What v2.3.0 adds\n", "## What v2.2.1 fixes\n", "## What v2.2.0 adds\n",
             "## What v2.1.0 adds\n",
             "## What v1.3.0 adds\n",
             "### Evidence-backed observation contracts\n", "## Community\n",
@@ -3393,7 +3401,7 @@ class GuiGuideTest(unittest.TestCase):
         # the steps of the GUI begin with the request of the Export, which
         # takes time.
         self.assertIn(
-            "What each release added and changed is in [What v2.3.0 adds](#what-v230-adds)",
+            "What each release added and changed is in [What v2.4.0 adds](#what-v240-adds)",
             section(readme, "Start here"),
         )
         steps = readme[readme.index("### Use it with the GUI\n") : readme.index("### What you get\n")]
