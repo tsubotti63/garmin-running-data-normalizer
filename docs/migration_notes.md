@@ -1,5 +1,49 @@
 # Migration Notes
 
+## v2.3.0 to v2.4.0
+
+v2.4.0 does not require data migration. Existing Snapshot Stores load and
+verify as before, with the same Snapshot lifecycle contract, policy registry,
+and store format; a new output made from a store holds the sleep need where
+the Exports of its Snapshots hold it. For the same input, timezone, and
+options, the processing and the outputs are those of v2.3.0, apart from
+`product_version` `2.4.0`, `parser_version` `2.4.0` and v2.18 of the rules of
+merging in what is made from a Snapshot Store, the eight fields of the sleep
+need in the sleep rows and in the schema catalog, the audit of the sleep
+files, and the values that include them.
+
+- Update as [Update to a new version](gui_guide.md#update-to-a-new-version)
+  of the GUI Guide says: stop the GUI first, on macOS as on Windows, and run
+  the line of the guide of v2.4.0, which installs into the same virtual
+  environment and makes the icon again. The Snapshot Store, the outputs, the
+  settings that the GUI remembers, and the marks stay as they are.
+- The view page and `series` open only outputs made by this version.
+  `validate-handoff`, `doctor --run-output`, `support-bundle`, and `series` of
+  v2.4.0, and the view page, stop for an output of v2.3.0 with
+  `OUTPUT_OTHER_VERSION` and name the version that made it. The files of an
+  earlier output stay as they are and can still be read; to look at its
+  numbers, normalize its Export again with v2.4.0 into a new folder. With a
+  Snapshot Store, make a new output from the Snapshots that it holds, without
+  importing them again. The change since an earlier output on the
+  normalization page, and **Compare with the output before** on the view
+  page, work only for two outputs normalized the same way, by the same
+  version, and with the same timezone: from the second output that v2.4.0
+  makes.
+- The settings file of the GUI stays of format 2, and the marks stay in
+  `gui-marks.json` next to it. v2.4.0 reads what v2.3.0 saved, and adds the
+  language that you choose. v2.3.0 reads what v2.4.0 saves without the
+  language and the item **Sleep need** of the view page, and drops them when
+  it saves the settings: the item is left out of the items shown and of your
+  layouts, and a layout of yours that has only that item is dropped whole.
+  v2.4.0 then starts in the language of the browser until you choose one
+  again. **Forget the remembered settings…** of either version removes both
+  files, with the language that v2.4.0 remembered, and neither removes the
+  Snapshot Store or the outputs.
+- The commands and options of the CLI are unchanged; `series` writes the
+  rows of the sleep need too.
+
+See the [v2.4.0 Release Notes](release_notes/v2.4.0.md).
+
 ## v2.2.1 to v2.3.0
 
 v2.3.0 does not require data migration. Existing Snapshot Stores load and

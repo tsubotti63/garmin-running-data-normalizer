@@ -92,7 +92,16 @@ Select either preview to inspect its full-size accessible SVG.
 See the
 [asset sources and reproduction notes](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/assets/first-user-conversion/README.md).
 
-Current stable release: **v2.3.0** · Python **3.11+** · Apache License 2.0
+Current stable release: **v2.4.0** · Python **3.11+** · Apache License 2.0
+
+v2.4.0 takes in the sleep need that Garmin gives with a sleep record of the
+Export: the sleep rows of the outputs hold it, and the view page shows it. It
+also says why it does not show the laps of a FIT file that holds too many
+laps or sessions, and shows the switch of the language with a globe and both
+names, remembering the language that you choose. For the same input,
+timezone, and options, the normalization, its outputs, and the Snapshot Store
+are those of v2.3.0, but for the sleep need; v2.4.0 does not open an output
+that v2.3.0 made. See [What v2.4.0 adds](#what-v240-adds).
 
 v2.3.0 adds to the view page the laps of an activity and the work laps of the
 shoes (read from the FIT files of the Snapshot Store only when asked for), the
@@ -103,23 +112,6 @@ cadence in steps per minute. For the same input, timezone, and options, the
 normalization, its outputs, and the Snapshot Store are those of v2.2.1;
 v2.3.0 does not open an output that v2.2.1 made. See
 [What v2.3.0 adds](#what-v230-adds).
-
-Implementation candidate: **v2.4.0rc2** (the second release candidate of
-v2.4.0, published on TestPyPI; Production PyPI and the latest GitHub Release
-stay v2.3.0). It is a test version, for checking v2.4.0 before its release:
-for normal use, install the stable release v2.3.0. It adds to the sleep rows
-of the outputs and to the view page the sleep need, where the sleep records of
-the Export hold it, says why it does not show the laps of a FIT file that
-holds too many laps or sessions, and shows the switch of the language with a
-globe and both names, remembering the language that you choose; for the same
-input, timezone, and options, the normalization, its outputs, and the Snapshot
-Store are those of v2.3.0, but for the sleep need: the fields that the sleep
-rows gain, the catalog of the schema that lists them, and the audit of the
-sleep files, which no longer counts it as unread. Only the version that an
-output records, the sleep need, and what is computed from them, differ; an
-output made from a Snapshot Store also records v2.18 of the rules of merging,
-in place of v2.17. v2.4.0rc2 does not open an output of v2.3.0. **Install**
-below says how to try it.
 
 v2.2.1 fixes small things of the GUI: the view page opens the output again
 when it finds that the output changed, the questions before quitting and
@@ -204,7 +196,7 @@ v1.4.0 adds read-only Export diagnostics and a Human-reviewed public-safe
 Support Bundle without changing normalized datasets, stable keys, Snapshot
 semantics, or the `0 / 0 / 3 / 2` Product exit contract.
 
-v2.3.0 is published as the annotated tag, the latest stable GitHub Release, and
+v2.4.0 is published as the annotated tag, the latest stable GitHub Release, and
 the latest Production PyPI distribution. v1.4.0 remains the Export Evidence and
 Diagnostics release.
 
@@ -216,19 +208,20 @@ Diagnostics release.
 - [Supported Datasets](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/supported_datasets.md)
 - [Known Limitations](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/known_limitations.md)
 - [GUI Guide](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/gui_guide.md) / [GUI の手引き](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/gui_guide.ja.md)
+- [v2.4.0 Release Notes](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/release_notes/v2.4.0.md)
 - [v2.3.0 Release Notes](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/release_notes/v2.3.0.md)
 - [v2.2.1 Release Notes](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/release_notes/v2.2.1.md)
 - [v2.2.0 Release Notes](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/release_notes/v2.2.0.md)
 - [v2.1.0 Release Notes](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/release_notes/v2.1.0.md)
 - [v2.0.1 Release Notes](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/release_notes/v2.0.1.md)
 - [v2.0.0 Release Notes](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/release_notes/v2.0.0.md)
-- [Published stable Release v2.3.0](https://github.com/tsubotti63/garmin-running-data-normalizer/releases/tag/v2.3.0)
-- [Production PyPI v2.3.0](https://pypi.org/project/garmin-running-data-normalizer/2.3.0/)
+- [Published stable Release v2.4.0](https://github.com/tsubotti63/garmin-running-data-normalizer/releases/tag/v2.4.0)
+- [Production PyPI v2.4.0](https://pypi.org/project/garmin-running-data-normalizer/2.4.0/)
 - Project story on Zenn: [English](https://zenn.dev/tsubotti63/articles/garmin-v1-3-source-backed-observation-contract?locale=en) / [日本語](https://zenn.dev/tsubotti63/articles/garmin-v1-3-source-backed-observation-contract)
 - Articles on Zenn for each release, newest first (in English where Zenn has a translation, otherwise in Japanese): [v2.3.0](https://zenn.dev/tsubotti63/articles/garmin-running-data-normalizer-v2-3?locale=en), [v2.2.0](https://zenn.dev/tsubotti63/articles/garmin-running-data-normalizer-v2-2?locale=en), [v2.1.0](https://zenn.dev/tsubotti63/articles/garmin-running-data-normalizer-view-page-v2-1?locale=en), [v2.0.0](https://zenn.dev/tsubotti63/articles/garmin-running-data-normalizer-gui-v2?locale=en), [v1.7.0](https://zenn.dev/tsubotti63/articles/garmin-fit-running-dynamics-v1-7?locale=en), [v1.6.0](https://zenn.dev/tsubotti63/articles/garmin-timezone-option-v1-6?locale=en), [v1.4.1 and v1.5.0](https://zenn.dev/tsubotti63/articles/garmin-fit-sport-names-v1-5?locale=en)
 - [All articles on Zenn](https://zenn.dev/tsubotti63), also on the design and on building this project with AI (in Japanese; most also in English)
 
-What each release added and changed is in [What v2.3.0 adds](#what-v230-adds)
+What each release added and changed is in [What v2.4.0 adds](#what-v240-adds)
 and the sections after it, near the end of this page.
 
 ## Why this project
@@ -285,7 +278,7 @@ garmin-running-data-normalizer --version
 ```
 
 The equivalent module command is
-`python -m garmin_running_data_normalizer --version`. The published v2.3.0
+`python -m garmin_running_data_normalizer --version`. The published v2.4.0
 package installs `tzdata` automatically on Windows so Python can resolve IANA
 timezone data (`Asia/Tokyo` by default, or the timezone given with
 `--timezone`). macOS and Linux continue to use their system timezone data.
@@ -298,52 +291,6 @@ in the GUI Guide. Its
 [What you need](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/gui_guide.md#what-you-need)
 gives one line for macOS and one for Windows PowerShell that make a virtual
 environment, install this app in it, and make the icon.
-
-The release candidate v2.4.0rc2 is a test version, for checking v2.4.0 before
-its release; for normal use, install the stable release as above. It is
-published on TestPyPI. Install it in a virtual environment of its own, and
-start the GUI with the Python of that environment, without an icon. The
-lines give Production PyPI too, so that pip finds the dependencies that
-TestPyPI may not provide, such as `tzdata` on Windows; pip looks for each
-package on both. On macOS:
-
-```bash
-python3 -m venv ~/garmin-normalizer-rc && ~/garmin-normalizer-rc/bin/python -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ garmin-running-data-normalizer==2.4.0rc2 && ~/garmin-normalizer-rc/bin/python -m garmin_running_data_normalizer gui
-```
-
-In Windows PowerShell:
-
-```powershell
-py -m venv "$HOME\garmin-normalizer-rc"; if ($?) { & "$HOME\garmin-normalizer-rc\Scripts\python.exe" -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ garmin-running-data-normalizer==2.4.0rc2; if ($?) { & "$HOME\garmin-normalizer-rc\Scripts\python.exe" -m garmin_running_data_normalizer gui } }
-```
-
-When you try it:
-
-- Do not use the lines of the GUI Guide that update or remove this app, and
-  make no icon from this environment: those lines work on `garmin-normalizer`,
-  and an icon made here would start the candidate instead of v2.3.0.
-- Both versions use one settings file, `gui-settings.json` in the folder
-  `garmin-running-data-normalizer` (in `Library/Application Support` of your
-  home folder on a Mac, in `LOCALAPPDATA` on Windows), and the marks of the
-  view page in `gui-marks.json` there, in the same form: each version reads
-  what the other saves. v2.3.0 leaves out the language that v2.4.0rc2
-  remembered and the item **Sleep need**, and drops them when it saves the
-  settings; a layout of yours that has only that item is left out whole.
-- v2.4.0rc2 does not open an output that v2.3.0 made, as no version opens the
-  output of another: normalize again into a new folder (with a Snapshot
-  Store, make a new output from the Snapshots it holds, without importing
-  them again; it has the sleep need where the Exports of the Snapshots have
-  it). **Compare with the output before** compares two outputs of v2.4.0rc2,
-  from the second one that it makes.
-- **Forget the remembered settings…** of either version removes both files,
-  with the language that v2.4.0rc2 remembered, and the half-written files that
-  a write leaves when the app stops in the middle of it (on Windows, once they
-  are ten minutes old). Neither removes the Snapshot Store or the outputs.
-- To keep the settings of v2.3.0 as they are, copy the file before you try
-  it, and put it back with both GUIs stopped; do not open the two GUIs at the
-  same time. Copy `gui-marks.json` too to keep the marks. See
-  [Later launches](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/gui_guide.md#later-launches) and
-  [Update to a new version](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/gui_guide.md#update-to-a-new-version) in the GUI Guide.
 
 Maintainers can reproduce the packaging gate without uploading anything:
 
@@ -720,6 +667,50 @@ precise boundaries.
 Hosted processing, Garmin account authentication, JMA or Instagram ingestion,
 wellness/coaching interpretation, personal analysis, and non-Garmin data
 platform generalization are outside the project scope.
+
+## What v2.4.0 adds
+
+The v2.4.0 release takes in the sleep need that Garmin gives with a sleep
+record of the Export, tells a FIT file of too many laps or sessions apart, and
+makes the switch of the language easier to find and remembered. For the same
+input, timezone, and options, the normalization, its outputs, the Snapshot
+Store, the command line, and the `0 / 0 / 3 / 2` Product exit mapping are
+those of v2.3.0, but for the sleep need.
+
+- **The sleep need.** Where a sleep record of the Export holds the sleep need
+  (its `sleepNeedDTO` object), the sleep rows of the outputs hold it in eight
+  fields, as Garmin gives it; the private fields of the object are not read,
+  and the audit of the sleep files only counts them. The view page shows it
+  as **Sleep need** (h:mm) among the **Garmin estimates**, and `series` writes
+  its rows. This package neither calculates nor interprets a sleep need.
+- **Too many laps.** For a FIT file of more than 10,000 laps or 1,000
+  sessions, the window of the laps says that the file holds more than the
+  view page reads, and the work laps of the shoes count the run as not
+  counted for that reason.
+- **The language.** The switch at the bottom of both pages shows a globe and
+  both names, and the GUI remembers the language that you choose: later
+  launches open both pages in it, and while both pages are open, the
+  language chosen on one of them shows on the other at once.
+  **Forget the remembered settings…** forgets it too.
+- Outputs record `2.4.0`, and an output made from a Snapshot Store records
+  v2.18 of the rules of merging. `validate-handoff`, `doctor --run-output`,
+  `support-bundle`, and `series` of v2.4.0, and the view page, stop for an
+  output of v2.3.0 with `OUTPUT_OTHER_VERSION`. To look at the numbers of an
+  output of v2.3.0, normalize its Export again with v2.4.0 into a new folder;
+  with a Snapshot Store, make a new output from the Snapshots it holds,
+  without importing them again. **Compare with the output before** compares
+  two outputs of v2.4.0 normalized the same way and with the same timezone,
+  from the second one that it makes.
+- The settings file and the marks keep the form of v2.3.0, with the language
+  added. v2.3.0 reads what v2.4.0 saves without the language and the item
+  **Sleep need**, and drops them when it saves the settings; a layout of
+  yours that has only that item is dropped whole.
+
+See the
+[v2.4.0 Release Notes](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/release_notes/v2.4.0.md),
+the [Migration Notes](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/migration_notes.md#v230-to-v240), and
+the parts of the
+[GUI Guide](https://github.com/tsubotti63/garmin-running-data-normalizer/blob/main/docs/gui_guide.md) that say "From 2.4.0".
 
 ## What v2.3.0 adds
 
