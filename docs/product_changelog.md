@@ -7,7 +7,7 @@ Platform maintains its own separate changelog.
 ## v2.4.0 — stable Production release of the sleep need
 
 Status: published as the annotated tag, the latest stable GitHub Release, and a
-verified Production PyPI distribution.
+verified Production PyPI distribution on 2026-12-12 JST.
 
 - Adds the sleep need that Garmin gives with a sleep record of the Export to
   the sleep rows of the outputs (eight fields from `sleepNeedDTO`, without its
